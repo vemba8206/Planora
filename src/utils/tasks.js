@@ -147,6 +147,16 @@ export function refreshExpiredTaskWindows(task, now = new Date(), getDayEnd = nu
   return createTask({ ...task, workWindows });
 }
 
+export function removeStaleIncompleteTasks(tasks, getDayEnd = null, now = new Date()) {
+  const currentPlannerDateKey = getCurrentPlannerDateKey(getDayEnd || (() => DEFAULT_WINDOW_BOUNDARY), now);
+  const previousPlannerDate = fromDateKey(currentPlannerDateKey);
+  previousPlannerDate.setDate(previousPlannerDate.getDate() - 1);
+  const cutoffDateKey = localDateKey(previousPlannerDate);
+  return tasks.filter(
+    (task) => task.status === "completed" || task.date >= cutoffDateKey,
+  );
+}
+
 export function sortTasks(tasks) {
   const priorityOrder = { high: 0, medium: 1, low: 2 };
   return [...tasks].sort((a, b) => {

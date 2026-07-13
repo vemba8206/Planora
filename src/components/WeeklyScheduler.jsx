@@ -1,14 +1,21 @@
 import { useEffect, useMemo, useState } from "react";
 import { formatDate, fromDateKey, localDateKey } from "../utils/date";
 
-function nextTenDates(anchorDateKey) {
+function nextFourteenDates(anchorDateKey) {
   const start = fromDateKey(anchorDateKey);
-  return Array.from({ length: 10 }, (_, index) => {
+  return Array.from({ length: 14 }, (_, index) => {
     const date = new Date(start);
     date.setDate(start.getDate() + index);
     return localDateKey(date);
   });
 }
+
+const milestoneColors = [
+  "border-pink-200 bg-pink-50/90 dark:border-pink-400/20 dark:bg-pink-400/10",
+  "border-violet-200 bg-violet-50/90 dark:border-violet-400/20 dark:bg-violet-400/10",
+  "border-cyan-200 bg-cyan-50/90 dark:border-cyan-400/20 dark:bg-cyan-400/10",
+  "border-teal-200 bg-teal-50/90 dark:border-teal-400/20 dark:bg-teal-400/10",
+];
 
 export default function WeeklyScheduler({
   currentDateKey,
@@ -17,18 +24,18 @@ export default function WeeklyScheduler({
   onAddLibraryTask,
   onAddMilestone,
   onDeleteMilestone,
-  onUpdateMilestone,
   tasks,
 }) {
   const activeLibraryTasks = libraryTasks.filter((task) => task.active);
   const fallbackTask = activeLibraryTasks[0];
-  const days = useMemo(() => nextTenDates(currentDateKey), [currentDateKey]);
+  const days = useMemo(() => nextFourteenDates(currentDateKey), [currentDateKey]);
   const [form, setForm] = useState({
     libraryTaskId: fallbackTask?.id || "",
     date: currentDateKey,
     target: "",
   });
   const [libraryTitle, setLibraryTitle] = useState("");
+  const [openMilestoneId, setOpenMilestoneId] = useState(null);
   const taskMap = useMemo(() => new Map(tasks.map((task) => [task.id, task])), [tasks]);
   const libraryMap = useMemo(
     () => new Map(libraryTasks.map((task) => [task.id, task])),
@@ -105,11 +112,11 @@ export default function WeeklyScheduler({
       <div className="absolute inset-x-0 top-0 h-1 bg-gradient-to-r from-violet-500 via-fuchsia-500 to-[#ed2939]" />
       <div className="mb-4 flex flex-wrap items-start justify-between gap-3">
         <div>
-          <p className="text-xs font-semibold uppercase tracking-widest text-fuchsia-500">
+          <p className="text-xs font-semibold uppercase tracking-widest text-[#26658c] dark:text-fuchsia-400">
             Weekly Scheduler
           </p>
           <h2 className="mt-1 text-lg font-bold text-slate-950 dark:text-white">
-            Next 10 days of dated targets
+            Next 14 days of dated targets
           </h2>
           <p className="mt-1 text-sm text-slate-500 dark:text-slate-400">
             Pick a task, choose the date, and write what should be completed by then.
@@ -157,7 +164,7 @@ export default function WeeklyScheduler({
           className="field"
           name="target"
           onChange={updateField}
-          placeholder="Example: Finish 40% of report"
+          placeholder="What will be finished?"
           required
           value={form.target}
         />
@@ -166,32 +173,43 @@ export default function WeeklyScheduler({
         </button>
       </form>
 
-      <div className="mt-4 grid min-w-0 gap-2 sm:grid-cols-2">
+      <div className="mt-4 grid min-w-0 gap-3 sm:grid-cols-2">
         {days.map((dateKey) => {
           const dayMilestones = milestones.filter((milestone) => milestone.date === dateKey);
           const selected = dateKey === form.date;
           return (
-            <button
+            <article
               className={`min-w-0 rounded-2xl border p-3 text-left transition hover:-translate-y-0.5 hover:shadow-lg ${
                 selected
                   ? "border-fuchsia-400 bg-fuchsia-50/80 shadow-fuchsia-500/10 dark:bg-fuchsia-500/10"
                   : "border-slate-200 bg-white/75 dark:border-slate-800 dark:bg-[#171722]/80"
               }`}
               key={dateKey}
-              onClick={() => setForm((current) => ({ ...current, date: dateKey }))}
-              type="button"
             >
-              <p className="truncate text-xs font-semibold text-slate-500 dark:text-slate-400">
+              <button
+                className="w-full truncate text-left text-xs font-semibold text-slate-500 dark:text-slate-400"
+                onClick={() => setForm((current) => ({ ...current, date: dateKey }))}
+                type="button"
+              >
                 {formatDate(dateKey).replace(/, \d{4}$/, "")}
-              </p>
+              </button>
               <div className="mt-3 space-y-2">
                 {dayMilestones.length ? (
-                  dayMilestones.slice(0, 2).map((milestone) => (
-                    <div className="min-w-0 rounded-xl bg-slate-950/5 p-2 dark:bg-white/5" key={milestone.id}>
+                  dayMilestones.map((milestone, index) => (
+                    <div
+                      className={`relative min-w-0 rounded-xl border p-2 transition ${milestoneColors[index % milestoneColors.length]}`}
+                      key={milestone.id}
+                    >
+                      <button
+                        aria-expanded={openMilestoneId === milestone.id}
+                        className="block w-full min-w-0 text-left"
+                        onClick={() => setOpenMilestoneId((current) => current === milestone.id ? null : milestone.id)}
+                        type="button"
+                      >
                       <p className="truncate text-[11px] font-semibold text-slate-800 dark:text-slate-100">
                         {milestoneTitle(milestone)}
                       </p>
-                      <p className="mt-0.5 line-clamp-3 break-words text-[11px] leading-snug text-slate-500 dark:text-slate-400">
+                      <p className="mt-0.5 break-words text-[11px] leading-snug text-slate-500 dark:text-slate-400">
                         {milestone.target}
                       </p>
                       <div className="mt-2 flex items-center justify-between">
@@ -205,57 +223,31 @@ export default function WeeklyScheduler({
                           {isMilestoneDone(milestone) ? "Done" : "Target"}
                         </span>
                       </div>
+                      </button>
+                      {openMilestoneId === milestone.id && (
+                        <div className="mt-2 flex items-center justify-between rounded-lg bg-white/80 px-2 py-1.5 text-[10px] shadow-sm dark:bg-[#171722]/90">
+                          <span className="text-slate-500 dark:text-slate-300">Target actions</span>
+                          <button
+                            className="font-semibold text-rose-500 transition hover:text-rose-600"
+                            onClick={() => {
+                              onDeleteMilestone(milestone.id);
+                              setOpenMilestoneId(null);
+                            }}
+                            type="button"
+                          >
+                            Delete target
+                          </button>
+                        </div>
+                      )}
                     </div>
                   ))
                 ) : (
                   <p className="text-[11px] text-slate-400">No target yet</p>
                 )}
-                {dayMilestones.length > 2 && (
-                  <p className="text-[10px] font-semibold text-fuchsia-500">
-                    +{dayMilestones.length - 2} more target{dayMilestones.length - 2 === 1 ? "" : "s"}
-                  </p>
-                )}
               </div>
-            </button>
+            </article>
           );
         })}
-      </div>
-
-      <div className="mt-4 grid min-w-0 gap-2">
-        {milestones
-          .filter((milestone) => days.includes(milestone.date))
-          .slice(0, 9)
-          .map((milestone) => (
-            <div
-              className="flex min-w-0 items-center gap-2 rounded-2xl bg-slate-100 px-3 py-2 text-xs text-slate-600 dark:bg-white/5 dark:text-slate-300"
-              key={milestone.id}
-            >
-              <span
-                className={`shrink-0 rounded-full px-2 py-0.5 text-[10px] font-semibold ${
-                  isMilestoneDone(milestone)
-                    ? "bg-emerald-100 text-emerald-700 dark:bg-emerald-500/15 dark:text-emerald-300"
-                    : "bg-fuchsia-100 text-fuchsia-700 dark:bg-fuchsia-500/15 dark:text-fuchsia-200"
-                }`}
-              >
-                {isMilestoneDone(milestone) ? "Done" : "Target"}
-              </span>
-              <button
-                className="min-w-0 flex-1 truncate text-left"
-                onClick={() => onUpdateMilestone?.(milestone.id, { date: form.date })}
-                title="Move this target to the selected scheduler date"
-                type="button"
-              >
-                {milestoneTitle(milestone)} - {milestone.target}
-              </button>
-              <button
-                className="shrink-0 font-semibold text-rose-500"
-                onClick={() => onDeleteMilestone(milestone.id)}
-                type="button"
-              >
-                Remove
-              </button>
-            </div>
-          ))}
       </div>
     </section>
   );

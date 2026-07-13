@@ -1,10 +1,4 @@
-import {
-  availableWorkWindows,
-  formatDuration,
-  formatTimeRange,
-  taskDurationMinutes,
-  totalScheduledMinutes,
-} from "../utils/date";
+import { formatDuration, taskDurationMinutes, totalScheduledMinutes } from "../utils/date";
 
 export default function DailyTimePanel({
   tasks,
@@ -19,7 +13,6 @@ export default function DailyTimePanel({
   const timedTasks = tasks.filter((task) => taskDurationMinutes(task) > 0);
   const unscheduledTasks = tasks.length - timedTasks.length;
   const totalMinutes = totalScheduledMinutes(timedTasks);
-  const openWindows = availableWorkWindows(tasks, dayEndTime);
 
   return (
     <section
@@ -29,7 +22,7 @@ export default function DailyTimePanel({
       data-animate-card
     >
       <div className="flex flex-wrap items-start justify-between gap-3">
-        <p className="text-xs font-semibold uppercase tracking-widest text-fuchsia-500">{label}</p>
+        <p className="text-xs font-semibold uppercase tracking-widest text-[#26658c] dark:text-fuchsia-400">{label}</p>
         <div className="flex flex-wrap items-end gap-2">
           {onDayEndChange && (
             <label className="text-xs font-medium text-slate-500 dark:text-slate-400">
@@ -72,27 +65,6 @@ export default function DailyTimePanel({
           included.
         </p>
       )}
-      <div className="mt-4 border-t border-violet-100 pt-4 dark:border-white/10">
-        <p className="text-xs font-semibold uppercase tracking-widest text-slate-400">
-          Open Work Windows
-        </p>
-        {openWindows.length ? (
-          <div className="mt-3 flex flex-wrap gap-2">
-            {openWindows.slice(0, 4).map((window, index) => (
-              <span
-                className="rounded-full bg-white px-2.5 py-1 text-xs text-slate-500 shadow-sm dark:bg-[#101018] dark:text-slate-400"
-                key={`${window.start}-${window.end}-${index}`}
-              >
-                {formatTimeRange(window.start, window.end)} - {formatDuration(window.minutes)}
-              </span>
-            ))}
-          </div>
-        ) : (
-          <p className="mt-2 text-xs text-slate-500 dark:text-slate-400">
-            No open window remains after scheduled work windows.
-          </p>
-        )}
-      </div>
     </section>
   );
 }

@@ -49,10 +49,10 @@ export default function TaskCard({
 
       if (Object.hasOwn(updates, "completed")) {
         nextWindow.completed = Boolean(updates.completed);
-        nextWindow.incomplete = nextWindow.completed ? false : nextWindow.incomplete;
+        nextWindow.incomplete = false;
         nextWindow.workedMinutes = nextWindow.completed
           ? duration
-          : Math.min(Number(nextWindow.workedMinutes) || 0, duration);
+          : 0;
       } else if (Object.hasOwn(updates, "workedMinutes")) {
         nextWindow.workedMinutes = Math.min(
           Math.max(0, Number(updates.workedMinutes) || 0),

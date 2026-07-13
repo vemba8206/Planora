@@ -25,24 +25,10 @@ export default function App() {
     updateMilestone,
     deleteMilestone,
   } = useTaskMilestones();
-  const [search, setSearch] = useState("");
-  const [statusFilter, setStatusFilter] = useState("all");
   const [taskModal, setTaskModal] = useState({ open: false, task: null, date: localDateKey() });
   const [toast, setToast] = useState(null);
   const [sidebarOpen, setSidebarOpen] = useState(false);
   const draggedTask = useRef(null);
-
-  const filteredTasks = useMemo(() => {
-    const query = search.trim().toLowerCase();
-    return tasks.filter((task) => {
-      const matchesQuery =
-        !query ||
-        task.title.toLowerCase().includes(query) ||
-        task.description.toLowerCase().includes(query);
-      const matchesStatus = statusFilter === "all" || task.status === statusFilter;
-      return matchesQuery && matchesStatus;
-    });
-  }, [search, statusFilter, tasks]);
 
   const currentPlannerDateKey = useMemo(
     () => getCurrentPlannerDateKey(getDayEnd),
@@ -76,10 +62,9 @@ export default function App() {
     [incompleteTasks],
   );
   const dashboardTasks = useMemo(
-    () => filteredTasks.filter((task) => !isDayCompleted(task.date)),
-    [filteredTasks, settings],
+    () => tasks.filter((task) => !isDayCompleted(task.date)),
+    [settings, tasks],
   );
-  const filtersActive = Boolean(search) || statusFilter !== "all";
 
   useEffect(() => {
     if (!toast) return undefined;
@@ -123,6 +108,23 @@ export default function App() {
     draggedTask.current = null;
   }
 
+  function resetPlanner() {
+    const confirmed = window.confirm(
+      "Delete all planner tasks, targets, task-library entries, and planner settings? This cannot be undone.",
+    );
+    if (!confirmed) return;
+
+    [
+      "planora.tasks.v1",
+      "planora.tasks.backup.v1",
+      "planora.savedAt",
+      "planora.taskLibrary.v1",
+      "planora.taskMilestones.v1",
+      "planora.plannerSettings.v1",
+    ].forEach((key) => localStorage.removeItem(key));
+    window.location.reload();
+  }
+
   const cardHandlers = {
     onEdit: openEditTask,
     onDelete: removeTask,
@@ -135,7 +137,7 @@ export default function App() {
   };
 
   return (
-    <div className="relative min-h-screen overflow-hidden bg-[#f8f4ff] text-slate-700 dark:bg-[#0d0d14] dark:text-slate-200">
+    <div className="relative min-h-screen overflow-hidden bg-[#edf5f3] text-slate-700 dark:bg-[#15141f] dark:text-slate-200">
       <AnimatedAura />
       <Sidebar
         mobileOpen={sidebarOpen}
@@ -147,13 +149,8 @@ export default function App() {
 
       <main className="relative z-10 min-h-screen px-4 py-5 sm:px-7 lg:ml-20 lg:px-9 lg:py-8">
         <Header
-          onAddTask={() => openNewTask()}
           onOpenMenu={() => setSidebarOpen(true)}
-          onSearchChange={setSearch}
-          onStatusFilterChange={setStatusFilter}
           savedAt={savedAt}
-          search={search}
-          statusFilter={statusFilter}
         />
         <Dashboard
           allTasks={tasks}
@@ -161,7 +158,6 @@ export default function App() {
           dayCompleted={isDayCompleted(activePlannerDateKey)}
           dayEndTime={getDayEnd(activePlannerDateKey)}
           lastCompletedDateLabel={lastCompletedPlannerDateKey ? formatDate(lastCompletedPlannerDateKey) : ""}
-          filtersActive={filtersActive}
           handlers={cardHandlers}
           incompleteTasks={incompleteTasks}
           libraryTasks={libraryTasks}
@@ -170,6 +166,7 @@ export default function App() {
           onAddLibraryTask={addLibraryTask}
           onAddMilestone={addMilestone}
           onDeleteMilestone={deleteMilestone}
+          onResetPlanner={resetPlanner}
           onDayComplete={() => {
             completeDay(activePlannerDateKey);
             setToast({ message: "Planner day completed. Unfinished tasks moved to incomplete." });
@@ -195,6 +192,7 @@ export default function App() {
 
       <TaskModal
         initialDate={taskModal.date}
+        getDayEnd={getDayEnd}
         onClose={() => setTaskModal((current) => ({ ...current, open: false }))}
         onSave={saveTask}
         open={taskModal.open}

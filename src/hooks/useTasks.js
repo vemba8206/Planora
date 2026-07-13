@@ -1,5 +1,10 @@
 import { useEffect, useState } from "react";
-import { createTask, refreshExpiredTaskWindows, updateTaskValues } from "../utils/tasks";
+import {
+  createTask,
+  refreshExpiredTaskWindows,
+  removeStaleIncompleteTasks,
+  updateTaskValues,
+} from "../utils/tasks";
 
 const TASKS_KEY = "planora.tasks.v1";
 const BACKUP_KEY = "planora.tasks.backup.v1";
@@ -29,7 +34,7 @@ function persistTasks(tasks) {
 }
 
 export function useTasks(getDayEnd = null) {
-  const [tasks, setTasks] = useState(() => loadTasks(getDayEnd));
+  const [tasks, setTasks] = useState(() => removeStaleIncompleteTasks(loadTasks(getDayEnd), getDayEnd));
   const [savedAt, setSavedAt] = useState(() => localStorage.getItem(SAVED_AT_KEY));
 
   useEffect(() => {
@@ -40,8 +45,12 @@ export function useTasks(getDayEnd = null) {
   useEffect(() => {
     const timer = window.setInterval(() => {
       setTasks((current) => {
-        const next = current.map((task) => refreshExpiredTaskWindows(task, new Date(), getDayEnd));
-        return next.some((task, index) => task !== current[index]) ? next : current;
+        const now = new Date();
+        const refreshed = current.map((task) => refreshExpiredTaskWindows(task, now, getDayEnd));
+        const next = removeStaleIncompleteTasks(refreshed, getDayEnd, now);
+        return next.length !== current.length || next.some((task, index) => task !== current[index])
+          ? next
+          : current;
       });
     }, 60000);
     return () => window.clearInterval(timer);

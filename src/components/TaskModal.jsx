@@ -1,7 +1,9 @@
 import { useEffect, useState } from "react";
 import {
   formatDuration,
+  fromDateKey,
   localDateKey,
+  timeToMinutes,
   totalWorkWindowMinutes,
   workWindowDurationMinutes,
 } from "../utils/date";
@@ -60,7 +62,16 @@ function formFromTask(task, date) {
   };
 }
 
-export default function TaskModal({ open, task, initialDate, onClose, onSave }) {
+function windowStartDate(dateKey, time, dayEndTime) {
+  const date = fromDateKey(dateKey);
+  const startMinutes = timeToMinutes(time);
+  const dayEndMinutes = timeToMinutes(dayEndTime) ?? 0;
+  if (startMinutes !== null && startMinutes < dayEndMinutes) date.setDate(date.getDate() + 1);
+  date.setHours(Math.floor(startMinutes / 60), startMinutes % 60, 0, 0);
+  return date;
+}
+
+export default function TaskModal({ open, task, initialDate, getDayEnd, onClose, onSave }) {
   const [form, setForm] = useState(emptyForm(initialDate));
   const [error, setError] = useState("");
 
@@ -116,12 +127,12 @@ export default function TaskModal({ open, task, initialDate, onClose, onSave }) 
         if (window.id !== id) return window;
         const nextWindow = { ...window, [field]: value };
         const duration = workWindowDurationMinutes(nextWindow);
-        if (field === "completed") {
-          nextWindow.completed = Boolean(value);
-          nextWindow.incomplete = nextWindow.completed ? false : nextWindow.incomplete;
-          nextWindow.workedMinutes = nextWindow.completed
-            ? duration
-            : Math.min(Number(nextWindow.workedMinutes) || 0, duration);
+      if (field === "completed") {
+        nextWindow.completed = Boolean(value);
+        nextWindow.incomplete = false;
+        nextWindow.workedMinutes = nextWindow.completed
+          ? duration
+          : 0;
         } else if (field === "workedMinutes") {
           nextWindow.workedMinutes = Math.min(Math.max(0, Number(value) || 0), duration);
           nextWindow.completed = duration > 0 && nextWindow.workedMinutes >= duration;
@@ -164,6 +175,16 @@ export default function TaskModal({ open, task, initialDate, onClose, onSave }) 
       setError("Each work window needs both a start and end time.");
       return;
     }
+    if (!task) {
+      const now = new Date();
+      const expiredWindow = validWindows.find((window) =>
+        windowStartDate(form.date, window.start, getDayEnd?.(form.date) || "04:00") < now,
+      );
+      if (expiredWindow) {
+        setError("This start time has already passed. Choose a future time window.");
+        return;
+      }
+    }
     const firstWindow = validWindows[0];
     const durationMinutes = Math.max(
       Number(form.durationMinutes) || 0,
@@ -192,7 +213,7 @@ export default function TaskModal({ open, task, initialDate, onClose, onSave }) 
       >
         <div className="mb-6 flex items-center justify-between">
           <div>
-            <p className="text-xs font-semibold uppercase tracking-widest text-indigo-500">Schedule</p>
+            <p className="text-xs font-semibold uppercase tracking-widest text-[#26658c] dark:text-fuchsia-400">Schedule</p>
             <h2 className="text-xl font-bold text-slate-900 dark:text-white" id="task-form-title">
               {task ? "Edit task" : "Create task"}
             </h2>

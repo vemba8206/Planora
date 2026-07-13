@@ -16,7 +16,6 @@ export default function Dashboard({
   dayEndTime,
   lastCompletedDateLabel,
   stats,
-  filtersActive,
   handlers,
   incompleteTasks,
   libraryTasks,
@@ -29,6 +28,7 @@ export default function Dashboard({
   onAddLibraryTask,
   onAddMilestone,
   onDeleteMilestone,
+  onResetPlanner,
   onUpdateMilestone,
 }) {
   const rootRef = useRef(null);
@@ -56,40 +56,19 @@ export default function Dashboard({
 
   return (
     <div className="space-y-6" ref={rootRef}>
-      <section className="grid min-w-0 gap-3 sm:grid-cols-3">
-          <div className="panel p-3" data-animate-card>
-            <p className="text-[10px] font-semibold uppercase tracking-widest text-fuchsia-500">
-              Productivity
-            </p>
-            <p className="mt-1 text-2xl font-bold text-slate-950 dark:text-white">
-              {stats.productivity}%
-            </p>
-            <p className="mt-1 text-[11px] text-slate-500 dark:text-slate-400">
-              Due so far
-            </p>
-          </div>
-          <div className="panel p-3" data-animate-card>
-            <p className="text-[10px] font-semibold uppercase tracking-widest text-[#ed2939]">
-              Incomplete
-            </p>
-            <p className="mt-1 text-2xl font-bold text-slate-950 dark:text-white">
-              {stats.incomplete}
-            </p>
-            <p className="mt-1 text-[11px] text-slate-500 dark:text-slate-400">
-              Past day end
-            </p>
-          </div>
-          <div className="panel p-3" data-animate-card>
-            <p className="text-[10px] font-semibold uppercase tracking-widest text-violet-500">
-              Streak
-            </p>
-            <p className="mt-1 text-2xl font-bold text-slate-950 dark:text-white">
-              {stats.streak}
-            </p>
-            <p className="mt-1 text-[11px] text-slate-500 dark:text-slate-400">
-              day{stats.streak === 1 ? "" : "s"}
-            </p>
-          </div>
+      <section className="panel grid min-w-0 grid-cols-3 divide-x divide-violet-100/80 p-2 dark:divide-white/10" data-animate-card>
+        <div className="min-w-0 px-3 py-1.5">
+          <p className="truncate text-[9px] font-semibold uppercase tracking-widest text-[#26658c] dark:text-fuchsia-400">Productivity</p>
+          <p className="mt-0.5 text-xl font-bold text-slate-950 dark:text-white">{stats.productivity}%</p>
+        </div>
+        <div className="min-w-0 px-3 py-1.5">
+          <p className="truncate text-[9px] font-semibold uppercase tracking-widest text-[#b84257] dark:text-[#ed2939]">Incomplete</p>
+          <p className="mt-0.5 text-xl font-bold text-slate-950 dark:text-white">{stats.incomplete}</p>
+        </div>
+        <div className="min-w-0 px-3 py-1.5">
+          <p className="truncate text-[9px] font-semibold uppercase tracking-widest text-[#26658c] dark:text-violet-400">Streak</p>
+          <p className="mt-0.5 text-xl font-bold text-slate-950 dark:text-white">{stats.streak}d</p>
+        </div>
       </section>
 
       <section className="panel flex flex-wrap items-center justify-between gap-3 p-4" data-animate-card>
@@ -111,10 +90,10 @@ export default function Dashboard({
         )}
       </section>
 
-      <section className="grid gap-6 xl:grid-cols-[minmax(0,1fr)_430px]">
+      <section className="grid gap-6 lg:grid-cols-2">
         <div className="min-w-0 space-y-6">
           <div className="panel p-5" data-animate-card>
-            <div className="mb-5 flex items-center justify-between">
+            <div className="mb-5 flex flex-wrap items-start justify-between gap-3">
               <div>
                 <h2 className="text-lg font-semibold text-slate-900 dark:text-white">
                   {!dayCompleted && currentDayTasks.length ? "Current Planner Day" : "Upcoming Tasks"}
@@ -123,9 +102,17 @@ export default function Dashboard({
                   Drag cards to arrange your workflow.
                 </p>
               </div>
-              <span className="badge bg-slate-100 text-slate-600 dark:bg-slate-800 dark:text-slate-300">
-                {displayTasks.length} tasks
-              </span>
+              <div className="flex items-center gap-2">
+                <span className="badge bg-slate-100 text-slate-600 dark:bg-slate-800 dark:text-slate-300">
+                  {displayTasks.length} tasks
+                </span>
+                <button className="button-secondary px-3 py-2" onClick={onResetPlanner} type="button">
+                  Reset
+                </button>
+                <button className="button-primary px-3 py-2" onClick={onAddTask} type="button">
+                  + Create task
+                </button>
+              </div>
             </div>
             {displayTasks.length ? (
               <div className="space-y-3">
@@ -134,11 +121,11 @@ export default function Dashboard({
                 ))}
               </div>
             ) : (
-              <EmptyState filtered={filtersActive && allTasks.length > 0} onAddTask={onAddTask} />
+              <EmptyState filtered={false} onAddTask={onAddTask} />
             )}
           </div>
 
-          <div className="grid gap-6 lg:grid-cols-[320px_minmax(0,1fr)]">
+          <div className="grid gap-6 xl:grid-cols-2">
             <div className="panel flex items-center justify-between p-5" data-animate-card>
               <div>
                 <p className="text-xs font-semibold uppercase tracking-widest text-slate-400">
@@ -164,7 +151,7 @@ export default function Dashboard({
           <IncompleteTracker onEdit={handlers.onEdit} tasks={incompleteTasks} />
         </div>
 
-        <aside className="min-w-0 xl:sticky xl:top-8 xl:self-start">
+        <aside className="min-w-0 lg:sticky lg:top-8 lg:self-start">
           <WeeklyScheduler
             currentDateKey={currentDateKey}
             libraryTasks={libraryTasks}
