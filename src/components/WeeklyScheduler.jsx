@@ -11,10 +11,10 @@ function nextFourteenDates(anchorDateKey) {
 }
 
 const milestoneColors = [
-  "border-pink-200 bg-pink-50/90 dark:border-pink-400/20 dark:bg-pink-400/10",
-  "border-violet-200 bg-violet-50/90 dark:border-violet-400/20 dark:bg-violet-400/10",
-  "border-cyan-200 bg-cyan-50/90 dark:border-cyan-400/20 dark:bg-cyan-400/10",
-  "border-teal-200 bg-teal-50/90 dark:border-teal-400/20 dark:bg-teal-400/10",
+  "border-[#75c6d5] bg-[#d2edf1]/90 dark:border-pink-400/20 dark:bg-pink-400/10",
+  "border-[#a7ebf2] bg-[#e0f5f5]/90 dark:border-violet-400/20 dark:bg-violet-400/10",
+  "border-[#7cbfd5] bg-[#d9edf8]/90 dark:border-cyan-400/20 dark:bg-cyan-400/10",
+  "border-[#83d3c9] bg-[#d8f0eb]/90 dark:border-teal-400/20 dark:bg-teal-400/10",
 ];
 
 export default function WeeklyScheduler({
@@ -109,7 +109,7 @@ export default function WeeklyScheduler({
 
   return (
     <section className="panel relative min-w-0 overflow-hidden p-5" data-animate-card>
-      <div className="absolute inset-x-0 top-0 h-1 bg-gradient-to-r from-violet-500 via-fuchsia-500 to-[#ed2939]" />
+      <div className="absolute inset-x-0 top-0 h-1 bg-gradient-to-r from-[#26658c] via-[#54acbf] to-[#a7ebf2] dark:from-violet-500 dark:via-fuchsia-500 dark:to-[#ed2939]" />
       <div className="mb-4 flex flex-wrap items-start justify-between gap-3">
         <div>
           <p className="text-xs font-semibold uppercase tracking-widest text-[#26658c] dark:text-fuchsia-400">
@@ -181,8 +181,8 @@ export default function WeeklyScheduler({
             <article
               className={`min-w-0 rounded-2xl border p-3 text-left transition hover:-translate-y-0.5 hover:shadow-lg ${
                 selected
-                  ? "border-fuchsia-400 bg-fuchsia-50/80 shadow-fuchsia-500/10 dark:bg-fuchsia-500/10"
-                  : "border-slate-200 bg-white/75 dark:border-slate-800 dark:bg-[#171722]/80"
+                  ? "border-[#26658c] bg-[#c8e8ee]/85 shadow-[#26658c]/10 dark:border-fuchsia-400 dark:bg-fuchsia-500/10"
+                  : "border-[#8aceda] bg-[#d7edf0]/75 dark:border-slate-800 dark:bg-[#171722]/80"
               }`}
               key={dateKey}
             >
@@ -217,7 +217,7 @@ export default function WeeklyScheduler({
                           className={`text-[10px] ${
                             isMilestoneDone(milestone)
                               ? "text-emerald-500"
-                              : "text-fuchsia-500"
+                              : "text-[#26658c] dark:text-fuchsia-400"
                           }`}
                         >
                           {isMilestoneDone(milestone) ? "Done" : "Target"}
@@ -225,10 +225,10 @@ export default function WeeklyScheduler({
                       </div>
                       </button>
                       {openMilestoneId === milestone.id && (
-                        <div className="mt-2 flex items-center justify-between rounded-lg bg-white/80 px-2 py-1.5 text-[10px] shadow-sm dark:bg-[#171722]/90">
+                        <div className="mt-2 flex items-center justify-between rounded-lg bg-[#c3e5ea]/85 px-2 py-1.5 text-[10px] shadow-sm dark:bg-[#171722]/90">
                           <span className="text-slate-500 dark:text-slate-300">Target actions</span>
                           <button
-                            className="font-semibold text-rose-500 transition hover:text-rose-600"
+                            className="font-semibold text-[#26658c] transition hover:text-[#174969] dark:text-rose-400 dark:hover:text-rose-300"
                             onClick={() => {
                               onDeleteMilestone(milestone.id);
                               setOpenMilestoneId(null);

@@ -12,7 +12,7 @@
   }
 
   body {
-    @apply m-0 min-w-80 bg-[#edf5f3] font-sans antialiased dark:bg-[#15141f];
+    @apply m-0 min-w-80 bg-[#d6edf1] font-sans antialiased dark:bg-[#15141f];
   }
 
   button {
@@ -28,7 +28,7 @@
 
 @layer components {
   .panel {
-    @apply rounded-2xl border border-[#a7ebf2]/80 bg-[#fffdf8]/85 shadow-xl shadow-[#26658c]/10 backdrop-blur-xl dark:border-[#2a3843] dark:bg-[#211f2d]/90 dark:shadow-black/25;
+    @apply rounded-2xl border border-[#7bc5d5]/80 bg-[#dceff2]/88 shadow-xl shadow-[#26658c]/10 backdrop-blur-xl dark:border-[#2a3843] dark:bg-[#211f2d]/90 dark:shadow-black/25;
   }
 
   .button-primary {
@@ -36,19 +36,19 @@
   }
 
   .button-secondary {
-    @apply rounded-xl border border-[#a7ebf2] bg-[#fffdf8]/80 px-4 py-2.5 text-sm font-semibold text-slate-700 shadow-sm shadow-[#26658c]/5 transition duration-200 hover:-translate-y-0.5 hover:border-[#54acbf] hover:bg-[#e9f8f6] focus:outline-none focus:ring-2 focus:ring-[#54acbf] dark:border-[#2a3843] dark:bg-[#211f2d]/90 dark:text-slate-300 dark:hover:border-[#f2088a]/60 dark:hover:bg-[#2a2430] dark:focus:ring-fuchsia-400;
+    @apply rounded-xl border border-[#7bc5d5] bg-[#cbe7eb]/90 px-4 py-2.5 text-sm font-semibold text-slate-700 shadow-sm shadow-[#26658c]/5 transition duration-200 hover:-translate-y-0.5 hover:border-[#26658c] hover:bg-[#b7dfe7] focus:outline-none focus:ring-2 focus:ring-[#54acbf] dark:border-[#2a3843] dark:bg-[#211f2d]/90 dark:text-slate-300 dark:hover:border-[#f2088a]/60 dark:hover:bg-[#2a2430] dark:focus:ring-fuchsia-400;
   }
 
   .icon-button {
-    @apply rounded-lg px-2 py-1 text-xs font-semibold text-slate-500 transition hover:bg-[#e9f8f6] hover:text-[#26658c] dark:text-slate-400 dark:hover:bg-white/10 dark:hover:text-fuchsia-300;
+    @apply rounded-lg px-2 py-1 text-xs font-semibold text-slate-500 transition hover:bg-[#bfe3ea] hover:text-[#26658c] dark:text-slate-400 dark:hover:bg-white/10 dark:hover:text-fuchsia-300;
   }
 
   .sidebar-action {
-    @apply flex w-full items-center justify-between rounded-xl px-4 py-3 text-sm font-medium text-slate-600 transition hover:bg-[#e9f8f6] hover:text-[#26658c] dark:text-slate-300 dark:hover:bg-white/10 dark:hover:text-fuchsia-200;
+    @apply flex w-full items-center justify-between rounded-xl px-4 py-3 text-sm font-medium text-slate-600 transition hover:bg-[#bfe3ea] hover:text-[#26658c] dark:text-slate-300 dark:hover:bg-white/10 dark:hover:text-fuchsia-200;
   }
 
   .field {
-    @apply w-full rounded-xl border border-[#a7ebf2] bg-[#fffdf8]/90 px-3 py-2.5 text-sm text-slate-800 outline-none transition placeholder:text-slate-400 focus:border-[#54acbf] focus:ring-2 focus:ring-[#a7ebf2]/60 dark:border-[#2a3843] dark:bg-[#181721] dark:text-slate-100 dark:focus:border-fuchsia-500 dark:focus:ring-fuchsia-500/15;
+    @apply w-full rounded-xl border border-[#7bc5d5] bg-[#d1eaee]/95 px-3 py-2.5 text-sm text-slate-800 outline-none transition placeholder:text-slate-400 focus:border-[#26658c] focus:ring-2 focus:ring-[#a7ebf2]/80 dark:border-[#2a3843] dark:bg-[#181721] dark:text-slate-100 dark:focus:border-fuchsia-500 dark:focus:ring-fuchsia-500/15;
   }
 
   .field-label {
@@ -57,5 +57,29 @@
 
   .badge {
     @apply inline-flex rounded-full px-2.5 py-1 text-xs font-semibold;
+  }
+
+  .progress-ring-start {
+    stop-color: #26658c;
+  }
+
+  .progress-ring-middle {
+    stop-color: #54acbf;
+  }
+
+  .progress-ring-end {
+    stop-color: #a7ebf2;
+  }
+
+  .dark .progress-ring-start {
+    stop-color: #8b5cf6;
+  }
+
+  .dark .progress-ring-middle {
+    stop-color: #d946ef;
+  }
+
+  .dark .progress-ring-end {
+    stop-color: #ed2939;
   }
 }

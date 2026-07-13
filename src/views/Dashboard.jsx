@@ -56,13 +56,13 @@ export default function Dashboard({
 
   return (
     <div className="space-y-6" ref={rootRef}>
-      <section className="panel grid min-w-0 grid-cols-3 divide-x divide-violet-100/80 p-2 dark:divide-white/10" data-animate-card>
+      <section className="panel grid min-w-0 grid-cols-3 divide-x divide-[#8aceda]/80 p-2 dark:divide-white/10" data-animate-card>
         <div className="min-w-0 px-3 py-1.5">
           <p className="truncate text-[9px] font-semibold uppercase tracking-widest text-[#26658c] dark:text-fuchsia-400">Productivity</p>
           <p className="mt-0.5 text-xl font-bold text-slate-950 dark:text-white">{stats.productivity}%</p>
         </div>
         <div className="min-w-0 px-3 py-1.5">
-          <p className="truncate text-[9px] font-semibold uppercase tracking-widest text-[#b84257] dark:text-[#ed2939]">Incomplete</p>
+          <p className="truncate text-[9px] font-semibold uppercase tracking-widest text-[#26658c] dark:text-[#ed2939]">Incomplete</p>
           <p className="mt-0.5 text-xl font-bold text-slate-950 dark:text-white">{stats.incomplete}</p>
         </div>
         <div className="min-w-0 px-3 py-1.5">
@@ -73,7 +73,7 @@ export default function Dashboard({
 
       <section className="panel flex flex-wrap items-center justify-between gap-3 p-4" data-animate-card>
         <div>
-          <p className="text-[10px] font-semibold uppercase tracking-widest text-fuchsia-500">
+          <p className="text-[10px] font-semibold uppercase tracking-widest text-[#26658c] dark:text-fuchsia-400">
             Present Working Day
           </p>
           <p className="mt-1 text-lg font-bold text-slate-950 dark:text-white">

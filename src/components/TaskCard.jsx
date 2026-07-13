@@ -94,7 +94,7 @@ export default function TaskCard({
 
   return (
     <article
-      className={`group rounded-2xl border bg-white p-4 transition hover:border-indigo-200 hover:shadow-sm dark:bg-slate-900 dark:hover:border-indigo-500/40 ${
+      className={`group rounded-2xl border bg-[#d9eff2] p-4 transition hover:border-[#54acbf] hover:shadow-sm dark:bg-slate-900 dark:hover:border-indigo-500/40 ${
         completed
           ? "border-slate-100 opacity-75 dark:border-slate-800"
           : "border-slate-200 dark:border-slate-800"
@@ -127,7 +127,7 @@ export default function TaskCard({
               {task.title}
             </h3>
             {incomplete && (
-              <span className="badge bg-rose-50 text-rose-600 dark:bg-rose-500/10 dark:text-rose-300">
+              <span className="badge bg-[#c1e7ed] text-[#26658c] dark:bg-rose-500/10 dark:text-rose-300">
                 Incomplete
               </span>
             )}
@@ -154,8 +154,8 @@ export default function TaskCard({
                   <div
                     className={`rounded-xl p-3 ${
                       window.incomplete && !window.completed
-                        ? "bg-rose-50 ring-1 ring-rose-200 dark:bg-rose-500/10 dark:ring-rose-500/30"
-                        : "bg-slate-50 dark:bg-slate-800/70"
+                        ? "bg-[#c5e8ee] ring-1 ring-[#75c6d5] dark:bg-rose-500/10 dark:ring-rose-500/30"
+                        : "bg-[#cce9ee] dark:bg-slate-800/70"
                     }`}
                     key={window.id || `${window.start}-${window.end}-${index}`}
                   >
@@ -178,7 +178,7 @@ export default function TaskCard({
                         Window total: {formatDuration(windowDuration)}
                       </span>
                       {window.incomplete && !window.completed && (
-                        <span className="rounded-full bg-rose-100 px-2 py-1 text-[10px] font-semibold uppercase tracking-wide text-rose-600 dark:bg-rose-500/15 dark:text-rose-300">
+                        <span className="rounded-full bg-[#a7ebf2] px-2 py-1 text-[10px] font-semibold uppercase tracking-wide text-[#26658c] dark:bg-rose-500/15 dark:text-rose-300">
                           Incomplete
                         </span>
                       )}
@@ -226,7 +226,7 @@ export default function TaskCard({
           <button className="icon-button" onClick={() => onEdit(task)} type="button">
             Edit
           </button>
-          <button className="icon-button text-rose-500" onClick={() => onDelete(task.id)} type="button">
+          <button className="icon-button text-[#26658c] dark:text-rose-400" onClick={() => onDelete(task.id)} type="button">
             Delete
           </button>
         </div>

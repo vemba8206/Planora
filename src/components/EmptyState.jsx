@@ -2,7 +2,7 @@ export default function EmptyState({ onAddTask, filtered = false }) {
   return (
     <div className="panel grid min-h-64 place-items-center p-8 text-center">
       <div>
-        <div className="mx-auto mb-4 grid h-16 w-16 place-items-center rounded-2xl bg-fuchsia-50 text-xl font-bold text-fuchsia-500 dark:bg-fuchsia-500/10">
+        <div className="mx-auto mb-4 grid h-16 w-16 place-items-center rounded-2xl bg-[#bfe5eb] text-xl font-bold text-[#26658c] dark:bg-fuchsia-500/10 dark:text-fuchsia-300">
           OK
         </div>
         <h3 className="text-lg font-semibold text-slate-950 dark:text-white">

@@ -17,7 +17,7 @@ export default function DailyTimePanel({
   return (
     <section
       className={
-        embedded ? "rounded-2xl bg-fuchsia-50/60 p-5 dark:bg-white/5" : "panel p-5"
+        embedded ? "rounded-2xl bg-[#c9e9ee]/70 p-5 dark:bg-white/5" : "panel p-5"
       }
       data-animate-card
     >
@@ -60,7 +60,7 @@ export default function DailyTimePanel({
           : "Add total time to calculate your workload."}
       </p>
       {unscheduledTasks > 0 && (
-        <p className="mt-4 rounded-xl bg-white/70 px-3 py-2 text-xs text-slate-500 dark:bg-white/5 dark:text-slate-400">
+        <p className="mt-4 rounded-xl bg-[#c8e8ed]/75 px-3 py-2 text-xs text-slate-500 dark:bg-white/5 dark:text-slate-400">
           {unscheduledTasks} task{unscheduledTasks === 1 ? "" : "s"} without a valid time range not
           included.
         </p>

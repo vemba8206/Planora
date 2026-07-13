@@ -5,12 +5,12 @@ export default function IncompleteTracker({ tasks, onEdit }) {
     <section className="panel p-5">
       <div className="mb-4 flex items-center justify-between">
         <div>
-          <p className="text-xs font-semibold uppercase tracking-widest text-rose-500">
+          <p className="text-xs font-semibold uppercase tracking-widest text-[#26658c] dark:text-rose-400">
             Not Completed
           </p>
           <h2 className="font-semibold text-slate-900 dark:text-white">Incomplete Tracker</h2>
         </div>
-        <span className="badge bg-rose-50 text-rose-600 dark:bg-rose-500/10 dark:text-rose-300">
+        <span className="badge bg-[#c1e7ed] text-[#26658c] dark:bg-rose-500/10 dark:text-rose-300">
           {tasks.length}
         </span>
       </div>
@@ -18,7 +18,7 @@ export default function IncompleteTracker({ tasks, onEdit }) {
         <div className="space-y-2">
           {tasks.slice(0, 4).map((task) => (
             <button
-              className="w-full rounded-xl bg-slate-50 p-3 text-left text-sm transition hover:bg-slate-100 dark:bg-slate-800/70 dark:hover:bg-slate-800"
+              className="w-full rounded-xl bg-[#cde9ee] p-3 text-left text-sm transition hover:bg-[#b9e0e7] dark:bg-slate-800/70 dark:hover:bg-slate-800"
               key={task.id}
               onClick={() => onEdit(task)}
               type="button"
@@ -34,7 +34,7 @@ export default function IncompleteTracker({ tasks, onEdit }) {
                 </span>
                 <span className="block h-1.5 overflow-hidden rounded-full bg-slate-200 dark:bg-slate-700">
                   <span
-                    className="block h-full rounded-full bg-rose-500"
+                    className="block h-full rounded-full bg-[#54acbf] dark:bg-rose-400"
                     style={{ width: `${task.progress}%` }}
                   />
                 </span>

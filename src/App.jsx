@@ -137,7 +137,7 @@ export default function App() {
   };
 
   return (
-    <div className="relative min-h-screen overflow-hidden bg-[#edf5f3] text-slate-700 dark:bg-[#15141f] dark:text-slate-200">
+    <div className="relative min-h-screen overflow-hidden bg-[#d6edf1] text-slate-700 dark:bg-[#15141f] dark:text-slate-200">
       <AnimatedAura />
       <Sidebar
         mobileOpen={sidebarOpen}

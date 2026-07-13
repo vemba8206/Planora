@@ -13,7 +13,7 @@ export default function ProgressRing({ percentage, size = 96 }) {
           fill="none"
           stroke="currentColor"
           strokeWidth="9"
-          className="text-violet-100 dark:text-white/10"
+          className="text-[#a7ebf2] dark:text-white/10"
         />
         <circle
           cx="48"
@@ -29,9 +29,9 @@ export default function ProgressRing({ percentage, size = 96 }) {
         />
         <defs>
           <linearGradient id="progress-gradient">
-            <stop stopColor="#8b5cf6" />
-            <stop offset="0.55" stopColor="#d946ef" />
-            <stop offset="1" stopColor="#ed2939" />
+            <stop className="progress-ring-start" stopColor="#26658c" />
+            <stop className="progress-ring-middle" offset="0.55" stopColor="#54acbf" />
+            <stop className="progress-ring-end" offset="1" stopColor="#a7ebf2" />
           </linearGradient>
         </defs>
       </svg>

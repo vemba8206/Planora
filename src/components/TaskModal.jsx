@@ -262,7 +262,7 @@ export default function TaskModal({ open, task, initialDate, getDayEnd, onClose,
                   type="number"
                   value={form.durationMinutes}
                 />
-                <span className="grid min-w-28 place-items-center rounded-xl bg-slate-50 px-3 text-xs font-medium text-slate-500 dark:bg-slate-800 dark:text-slate-400">
+                <span className="grid min-w-28 place-items-center rounded-xl bg-[#c6e8ed] px-3 text-xs font-medium text-slate-500 dark:bg-slate-800 dark:text-slate-400">
                   {formatDuration(Number(form.durationMinutes) || 0)}
                 </span>
               </div>
@@ -272,7 +272,7 @@ export default function TaskModal({ open, task, initialDate, getDayEnd, onClose,
             </label>
           </div>
 
-          <section className="rounded-2xl bg-slate-50 p-4 dark:bg-slate-800/70">
+          <section className="rounded-2xl bg-[#c9e9ee]/75 p-4 dark:bg-slate-800/70">
             <div className="mb-4 flex items-center justify-between gap-3">
               <p className="text-xs text-slate-500 dark:text-slate-400">
                 Remaining time: {formatDuration(remainingMinutes)}
@@ -284,10 +284,10 @@ export default function TaskModal({ open, task, initialDate, getDayEnd, onClose,
             <div className="space-y-3">
               {form.workWindows.map((window, index) => (
                 <div
-                  className={`rounded-xl border bg-white p-3 dark:bg-slate-900 ${
+                  className={`rounded-xl border bg-[#d8eff2] p-3 dark:bg-slate-900 ${
                     window.incomplete
-                      ? "border-rose-300 bg-rose-50/70 dark:border-rose-500/40 dark:bg-rose-500/10"
-                      : "border-slate-200 dark:border-slate-700"
+                      ? "border-[#54acbf] bg-[#c6e7ee]/85 dark:border-rose-500/40 dark:bg-rose-500/10"
+                      : "border-[#86cbd8] dark:border-slate-700"
                   }`}
                   key={window.id}
                 >
@@ -350,7 +350,7 @@ export default function TaskModal({ open, task, initialDate, getDayEnd, onClose,
                       </span>
                     </div>
                     {window.incomplete && !window.completed && (
-                      <p className="mb-2 text-xs font-semibold text-rose-500">Incomplete window</p>
+                      <p className="mb-2 text-xs font-semibold text-[#26658c] dark:text-rose-400">Incomplete window</p>
                     )}
                     <div className="h-1.5 overflow-hidden rounded-full bg-slate-200 dark:bg-slate-700">
                       <div
@@ -369,7 +369,7 @@ export default function TaskModal({ open, task, initialDate, getDayEnd, onClose,
           </section>
 
           <div className="grid gap-4 sm:grid-cols-2">
-            <div className="rounded-xl bg-slate-50 p-4 text-sm text-slate-500 dark:bg-slate-800/70 dark:text-slate-400">
+            <div className="rounded-xl bg-[#c9e9ee]/75 p-4 text-sm text-slate-500 dark:bg-slate-800/70 dark:text-slate-400">
               <span className="field-label mb-1">Status</span>
               <p className="capitalize">{form.status.replace("-", " ")}</p>
               <p className="mt-1 text-xs">Updated automatically from window completion.</p>
@@ -394,7 +394,7 @@ export default function TaskModal({ open, task, initialDate, getDayEnd, onClose,
             </label>
           </div>
 
-          {error && <p className="text-sm text-rose-500">{error}</p>}
+          {error && <p className="text-sm text-[#26658c] dark:text-rose-400">{error}</p>}
           <div className="flex justify-end gap-3">
             <button className="button-secondary" onClick={onClose} type="button">
               Cancel
