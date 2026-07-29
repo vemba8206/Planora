@@ -1,31 +1,39 @@
--- Daily Planner: single-user task store
+-- Planora: shared workspace store (no login required)
 -- Run this in the Supabase SQL editor (or via supabase db push).
+-- Enable Realtime for this table in Dashboard → Database → Replication if needed.
 
--- One row per authenticated user; tasks stored as JSONB matching the local array shape.
-create table if not exists public.user_tasks (
-  id uuid primary key default gen_random_uuid(),
-  user_id uuid not null references auth.users (id) on delete cascade,
+-- Remove legacy auth-based table
+drop table if exists public.user_tasks;
+
+create table if not exists public.planner_data (
+  workspace_id text primary key default 'default',
   tasks jsonb not null default '[]'::jsonb,
-  updated_at timestamptz not null default now(),
-  constraint user_tasks_user_id_key unique (user_id)
+  milestones jsonb not null default '[]'::jsonb,
+  library jsonb not null default '[]'::jsonb,
+  settings jsonb not null default '{}'::jsonb,
+  theme text not null default 'dark',
+  updated_at timestamptz not null default now()
 );
 
-create index if not exists user_tasks_user_id_idx on public.user_tasks (user_id);
+alter table public.planner_data enable row level security;
 
-alter table public.user_tasks enable row level security;
+-- Open policies: anon key can read/write without sign-in (personal workspace)
+create policy "Anon read planner_data"
+  on public.planner_data for select
+  using (true);
 
-create policy "Users read own tasks"
-  on public.user_tasks for select
-  using (auth.uid() = user_id);
+create policy "Anon insert planner_data"
+  on public.planner_data for insert
+  with check (true);
 
-create policy "Users insert own tasks"
-  on public.user_tasks for insert
-  with check (auth.uid() = user_id);
+create policy "Anon update planner_data"
+  on public.planner_data for update
+  using (true)
+  with check (true);
 
-create policy "Users update own tasks"
-  on public.user_tasks for update
-  using (auth.uid() = user_id)
-  with check (auth.uid() = user_id);
+create policy "Anon delete planner_data"
+  on public.planner_data for delete
+  using (true);
 
--- Enable anonymous sign-in in Supabase Dashboard:
--- Authentication → Providers → Anonymous sign-ins → Enable
+-- Realtime: add table to supabase_realtime publication
+alter publication supabase_realtime add table public.planner_data;

@@ -8,16 +8,18 @@ import { usePlannerSettings } from "./hooks/usePlannerSettings";
 import { useTaskLibrary } from "./hooks/useTaskLibrary";
 import { useTaskMilestones } from "./hooks/useTaskMilestones";
 import { useTasks } from "./hooks/useTasks";
+import { usePlannerContext } from "./context/PlannerContext";
 import { useTheme } from "./hooks/useTheme";
 import { formatDate, fromDateKey, getCurrentPlannerDateKey, localDateKey, nextDateKey } from "./utils/date";
 import { calculateStats, getIncompleteTasks } from "./utils/tasks";
 import Dashboard from "./views/Dashboard";
 
 export default function App() {
+  const { resetPlanner: resetPlannerData } = usePlannerContext();
   const { theme, toggleTheme } = useTheme();
   const { settings, getDayEnd, setDayEnd, isDayCompleted, completeDay, reopenDay } =
     usePlannerSettings();
-  const { tasks, savedAt, addTask, editTask, deleteTask, restoreTask, reorderTasks } = useTasks(getDayEnd);
+  const { tasks, savedAt, addTask, editTask, deleteTask, restoreTask, reorderTasks } = useTasks();
   const { libraryTasks, addLibraryTask } = useTaskLibrary();
   const {
     milestones,
@@ -108,21 +110,14 @@ export default function App() {
     draggedTask.current = null;
   }
 
-  function resetPlanner() {
+  async function resetPlanner() {
     const confirmed = window.confirm(
       "Delete all planner tasks, targets, task-library entries, and planner settings? This cannot be undone.",
     );
     if (!confirmed) return;
 
-    [
-      "planora.tasks.v1",
-      "planora.tasks.backup.v1",
-      "planora.savedAt",
-      "planora.taskLibrary.v1",
-      "planora.taskMilestones.v1",
-      "planora.plannerSettings.v1",
-    ].forEach((key) => localStorage.removeItem(key));
-    window.location.reload();
+    await resetPlannerData();
+    setToast({ message: "Planner reset." });
   }
 
   const cardHandlers = {
