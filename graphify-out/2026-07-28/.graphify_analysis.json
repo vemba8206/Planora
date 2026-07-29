@@ -1,0 +1,345 @@
+{
+  "communities": {
+    "0": [
+      "localstorage_persistence",
+      "src_app",
+      "src_components_animatedaura",
+      "src_components_animatedaura_animatedaura",
+      "src_components_animatedaura_colors",
+      "src_components_animatedaura_hextorgb",
+      "src_components_header",
+      "src_components_header_header",
+      "src_components_sidebar",
+      "src_components_sidebar_sidebar",
+      "src_components_toast",
+      "src_components_toast_toast",
+      "src_hooks_useplannersettings",
+      "src_hooks_useplannersettings_default_settings",
+      "src_hooks_useplannersettings_readsettings",
+      "src_hooks_useplannersettings_useplannersettings",
+      "src_hooks_usetasklibrary",
+      "src_hooks_usetasklibrary_normalizelibrarytask",
+      "src_hooks_usetasklibrary_readlibrary",
+      "src_hooks_usetasklibrary_usetasklibrary",
+      "src_hooks_usetaskmilestones",
+      "src_hooks_usetaskmilestones_normalizemilestone",
+      "src_hooks_usetaskmilestones_readmilestones",
+      "src_hooks_usetaskmilestones_usetaskmilestones",
+      "src_hooks_usetheme",
+      "src_hooks_usetheme_getinitialtheme",
+      "src_hooks_usetheme_usetheme"
+    ],
+    "1": [
+      "src_app_app",
+      "src_components_taskmodal_windowstartdate",
+      "src_utils_date",
+      "src_utils_date_addmonths",
+      "src_utils_date_availableworkwindows",
+      "src_utils_date_combinedateandtime",
+      "src_utils_date_formatmonth",
+      "src_utils_date_fromdatekey",
+      "src_utils_date_getcalendardays",
+      "src_utils_date_getcurrentplannerdatekey",
+      "src_utils_date_getplannerdayrange",
+      "src_utils_date_isdateincurrentweek",
+      "src_utils_date_issamemonth",
+      "src_utils_date_localdatekey",
+      "src_utils_date_minutestotime",
+      "src_utils_date_month_formatter",
+      "src_utils_date_nextdatekey",
+      "src_utils_date_startofweek",
+      "src_utils_date_taskwindows",
+      "src_utils_date_timetominutes",
+      "src_utils_tasks_calculatestats",
+      "src_utils_tasks_completiondatekey",
+      "src_utils_tasks_getincompletetasks",
+      "src_utils_tasks_getlastsevendays",
+      "src_utils_tasks_isoverdue"
+    ],
+    "2": [
+      "gsap",
+      "package",
+      "package_dependencies",
+      "package_dependencies_gsap",
+      "package_dependencies_react",
+      "package_dependencies_react_dom",
+      "package_engines",
+      "package_engines_node",
+      "package_name",
+      "package_private",
+      "package_scripts",
+      "package_scripts_build",
+      "package_scripts_dev",
+      "package_scripts_preview",
+      "package_scripts_start",
+      "package_type",
+      "package_version",
+      "react",
+      "react_dom"
+    ],
+    "3": [
+      "src_components_dailytimepanel",
+      "src_components_dailytimepanel_dailytimepanel",
+      "src_components_taskcard",
+      "src_components_taskcard_taskcard",
+      "src_components_taskmodal",
+      "src_components_taskmodal_emptyform",
+      "src_components_taskmodal_emptywindow",
+      "src_components_taskmodal_formfromtask",
+      "src_components_taskmodal_taskmodal",
+      "src_utils_date_formatduration",
+      "src_utils_date_formattime",
+      "src_utils_date_formattimerange",
+      "src_utils_date_taskdurationminutes",
+      "src_utils_date_totalscheduledminutes",
+      "src_utils_date_totalworkwindowminutes",
+      "src_utils_date_workwindowdurationminutes",
+      "src_utils_tasks_taskprogressfromwindows",
+      "src_utils_tasks_workwindowprogress",
+      "src_utils_tasks_workwindowworkedminutes"
+    ],
+    "4": [
+      "src_hooks_usetasks",
+      "src_hooks_usetasks_loadtasks",
+      "src_hooks_usetasks_parsetasks",
+      "src_hooks_usetasks_persisttasks",
+      "src_hooks_usetasks_usetasks",
+      "src_utils_tasks",
+      "src_utils_tasks_createtask",
+      "src_utils_tasks_getmonthlyprogress",
+      "src_utils_tasks_markexpiredwindows",
+      "src_utils_tasks_normalizeworkwindows",
+      "src_utils_tasks_priorities",
+      "src_utils_tasks_refreshexpiredtaskwindows",
+      "src_utils_tasks_removestaleincompletetasks",
+      "src_utils_tasks_sorttasks",
+      "src_utils_tasks_statuses",
+      "src_utils_tasks_statusfromwindows",
+      "src_utils_tasks_updatetaskvalues",
+      "src_utils_tasks_windowenddate"
+    ],
+    "5": [
+      "src_components_emptystate",
+      "src_components_emptystate_emptystate",
+      "src_components_incompletetracker",
+      "src_components_incompletetracker_incompletetracker",
+      "src_components_progressring",
+      "src_components_progressring_progressring",
+      "src_components_statcard",
+      "src_components_statcard_statcard",
+      "src_components_weeklyscheduler",
+      "src_components_weeklyscheduler_milestonecolors",
+      "src_components_weeklyscheduler_nextfourteendates",
+      "src_components_weeklyscheduler_weeklyscheduler",
+      "src_utils_date_date_formatter",
+      "src_utils_date_formatdate",
+      "src_views_dashboard",
+      "src_views_dashboard_dashboard"
+    ],
+    "6": [
+      "package_devdependencies",
+      "package_devdependencies_tailwindcss",
+      "package_devdependencies_tailwindcss_vite",
+      "package_devdependencies_vite",
+      "package_devdependencies_vite_plugin_pwa",
+      "package_devdependencies_vitejs_plugin_react",
+      "tailwindcss",
+      "tailwindcss_vite",
+      "vite",
+      "vite_plugin_pwa",
+      "vitejs_plugin_react"
+    ],
+    "7": [
+      "vercel",
+      "vercel_buildcommand",
+      "vercel_framework",
+      "vercel_headers",
+      "vercel_installcommand",
+      "vercel_outputdirectory",
+      "vercel_rewrites",
+      "vercel_schema"
+    ],
+    "8": [
+      "index_html",
+      "public_apple_touch_icon_png",
+      "public_favicon_svg",
+      "src_main",
+      "src_pwa",
+      "src_pwa_onofflineready",
+      "src_pwa_onregisteredsw"
+    ],
+    "9": [
+      "pwa_support",
+      "readme"
+    ],
+    "10": [
+      "public_icons_icon_192_png"
+    ],
+    "11": [
+      "public_icons_icon_512_png"
+    ],
+    "12": [
+      "public_icons_maskable_icon_512_png"
+    ],
+    "13": [
+      "vite_config"
+    ]
+  },
+  "cohesion": {
+    "0": 0.11396011396011396,
+    "1": 0.17333333333333334,
+    "2": 0.10526315789473684,
+    "3": 0.30994152046783624,
+    "4": 0.24183006535947713,
+    "5": 0.20833333333333334,
+    "6": 0.18181818181818182,
+    "7": 0.25,
+    "8": 0.2857142857142857,
+    "9": 1.0,
+    "10": 1.0,
+    "11": 1.0,
+    "12": 1.0,
+    "13": 1.0
+  },
+  "gods": [
+    {
+      "id": "src_utils_date_localdatekey",
+      "label": "localDateKey()",
+      "degree": 18
+    },
+    {
+      "id": "src_utils_date_fromdatekey",
+      "label": "fromDateKey()",
+      "degree": 16
+    },
+    {
+      "id": "src_app_app",
+      "label": "App()",
+      "degree": 14
+    },
+    {
+      "id": "src_utils_date_formatdate",
+      "label": "formatDate()",
+      "degree": 13
+    },
+    {
+      "id": "src_utils_tasks_createtask",
+      "label": "createTask()",
+      "degree": 12
+    },
+    {
+      "id": "src_utils_date_workwindowdurationminutes",
+      "label": "workWindowDurationMinutes()",
+      "degree": 11
+    },
+    {
+      "id": "src_components_taskcard_taskcard",
+      "label": "TaskCard()",
+      "degree": 10
+    },
+    {
+      "id": "src_components_taskmodal_taskmodal",
+      "label": "TaskModal()",
+      "degree": 9
+    },
+    {
+      "id": "src_utils_date_totalworkwindowminutes",
+      "label": "totalWorkWindowMinutes()",
+      "degree": 9
+    },
+    {
+      "id": "src_utils_tasks_workwindowworkedminutes",
+      "label": "workWindowWorkedMinutes()",
+      "degree": 9
+    }
+  ],
+  "surprises": [
+    {
+      "source": "getMonthlyProgress()",
+      "target": "isSameMonth()",
+      "source_files": [
+        "src/utils/tasks.js",
+        "src/utils/date.js"
+      ],
+      "confidence": "EXTRACTED",
+      "relation": "calls",
+      "why": "bridges separate communities; peripheral node `getMonthlyProgress()` unexpectedly reaches hub `isSameMonth()`"
+    },
+    {
+      "source": "App()",
+      "target": "usePlannerSettings()",
+      "source_files": [
+        "src/App.jsx",
+        "src/hooks/usePlannerSettings.js"
+      ],
+      "confidence": "EXTRACTED",
+      "relation": "calls",
+      "why": "bridges separate communities"
+    },
+    {
+      "source": "App()",
+      "target": "useTaskLibrary()",
+      "source_files": [
+        "src/App.jsx",
+        "src/hooks/useTaskLibrary.js"
+      ],
+      "confidence": "EXTRACTED",
+      "relation": "calls",
+      "why": "bridges separate communities"
+    },
+    {
+      "source": "App()",
+      "target": "useTaskMilestones()",
+      "source_files": [
+        "src/App.jsx",
+        "src/hooks/useTaskMilestones.js"
+      ],
+      "confidence": "EXTRACTED",
+      "relation": "calls",
+      "why": "bridges separate communities"
+    },
+    {
+      "source": "App()",
+      "target": "useTasks()",
+      "source_files": [
+        "src/App.jsx",
+        "src/hooks/useTasks.js"
+      ],
+      "confidence": "EXTRACTED",
+      "relation": "calls",
+      "why": "bridges separate communities"
+    }
+  ],
+  "questions": [
+    {
+      "type": "bridge_node",
+      "question": "Why does `localDateKey()` connect `date.js` to `App.jsx`, `TaskModal.jsx`, `tasks.js`, `Dashboard.jsx`?",
+      "why": "High betweenness centrality (0.035) - this node is a cross-community bridge."
+    },
+    {
+      "type": "bridge_node",
+      "question": "Why does `fromDateKey()` connect `date.js` to `App.jsx`, `TaskModal.jsx`, `tasks.js`, `Dashboard.jsx`?",
+      "why": "High betweenness centrality (0.024) - this node is a cross-community bridge."
+    },
+    {
+      "type": "bridge_node",
+      "question": "Why does `devDependencies` connect `devDependencies` to `package.json`?",
+      "why": "High betweenness centrality (0.019) - this node is a cross-community bridge."
+    },
+    {
+      "type": "isolated_nodes",
+      "question": "What connects `name`, `private`, `version` to the rest of the system?",
+      "why": "35 weakly-connected nodes found - possible documentation gaps or missing edges."
+    },
+    {
+      "type": "low_cohesion",
+      "question": "Should `App.jsx` be split into smaller, more focused modules?",
+      "why": "Cohesion score 0.11396011396011396 - nodes in this community are weakly interconnected."
+    },
+    {
+      "type": "low_cohesion",
+      "question": "Should `package.json` be split into smaller, more focused modules?",
+      "why": "Cohesion score 0.10526315789473684 - nodes in this community are weakly interconnected."
+    }
+  ]
+}

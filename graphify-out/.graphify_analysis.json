@@ -1,0 +1,361 @@
+{
+  "communities": {
+    "0": [
+      "src_app",
+      "src_app_app",
+      "src_components_animatedaura",
+      "src_components_animatedaura_animatedaura",
+      "src_components_animatedaura_colors",
+      "src_components_animatedaura_hextorgb",
+      "src_components_header",
+      "src_components_header_header",
+      "src_components_sidebar",
+      "src_components_sidebar_sidebar",
+      "src_components_toast",
+      "src_components_toast_toast",
+      "src_hooks_useplannersettings",
+      "src_hooks_useplannersettings_default_settings",
+      "src_hooks_useplannersettings_readsettings",
+      "src_hooks_useplannersettings_useplannersettings",
+      "src_hooks_usetasklibrary",
+      "src_hooks_usetasklibrary_normalizelibrarytask",
+      "src_hooks_usetasklibrary_readlibrary",
+      "src_hooks_usetasklibrary_usetasklibrary",
+      "src_hooks_usetaskmilestones",
+      "src_hooks_usetaskmilestones_normalizemilestone",
+      "src_hooks_usetaskmilestones_readmilestones",
+      "src_hooks_usetaskmilestones_usetaskmilestones",
+      "src_hooks_usetheme",
+      "src_hooks_usetheme_getinitialtheme",
+      "src_hooks_usetheme_usetheme",
+      "src_main",
+      "src_utils_date_getcurrentplannerdatekey",
+      "src_utils_date_getplannerdayrange",
+      "src_utils_date_localdatekey",
+      "src_utils_date_nextdatekey",
+      "src_utils_tasks_calculatestats",
+      "src_utils_tasks_completiondatekey",
+      "src_utils_tasks_getincompletetasks",
+      "src_utils_tasks_getlastsevendays",
+      "src_utils_tasks_removestaleincompletetasks"
+    ],
+    "1": [
+      "gsap",
+      "package",
+      "package_dependencies",
+      "package_dependencies_gsap",
+      "package_dependencies_react",
+      "package_dependencies_react_dom",
+      "package_dependencies_supabase_supabase_js",
+      "package_engines",
+      "package_engines_node",
+      "package_name",
+      "package_private",
+      "package_scripts",
+      "package_scripts_build",
+      "package_scripts_dev",
+      "package_scripts_preview",
+      "package_scripts_start",
+      "package_type",
+      "package_version",
+      "react",
+      "react_dom",
+      "supabase_supabase_js"
+    ],
+    "2": [
+      "src_components_taskmodal_windowstartdate",
+      "src_utils_date_combinedateandtime",
+      "src_utils_date_fromdatekey",
+      "src_utils_date_issamemonth",
+      "src_utils_date_timetominutes",
+      "src_utils_tasks",
+      "src_utils_tasks_createtask",
+      "src_utils_tasks_getmonthlyprogress",
+      "src_utils_tasks_isoverdue",
+      "src_utils_tasks_markexpiredwindows",
+      "src_utils_tasks_normalizeworkwindows",
+      "src_utils_tasks_priorities",
+      "src_utils_tasks_refreshexpiredtaskwindows",
+      "src_utils_tasks_sorttasks",
+      "src_utils_tasks_statuses",
+      "src_utils_tasks_statusfromwindows",
+      "src_utils_tasks_updatetaskvalues",
+      "src_utils_tasks_windowenddate"
+    ],
+    "3": [
+      "src_hooks_usetasks",
+      "src_hooks_usetasks_loadtasks",
+      "src_hooks_usetasks_parsetasks",
+      "src_hooks_usetasks_persisttasks",
+      "src_hooks_usetasks_usetasks",
+      "src_lib_supabase",
+      "src_lib_supabase_getsupabase",
+      "src_lib_supabase_issupabaseconfigured",
+      "src_services_tasksync",
+      "src_services_tasksync_ensureauth",
+      "src_services_tasksync_fetchremotesnapshot",
+      "src_services_tasksync_flushcloudsync",
+      "src_services_tasksync_haspendingsync",
+      "src_services_tasksync_hydratefromcloud",
+      "src_services_tasksync_initonlinesync",
+      "src_services_tasksync_pushremotesnapshot",
+      "src_services_tasksync_resolvemergedtasks",
+      "src_services_tasksync_schedulecloudsync"
+    ],
+    "4": [
+      "src_components_dailytimepanel",
+      "src_components_dailytimepanel_dailytimepanel",
+      "src_components_taskcard",
+      "src_components_taskcard_taskcard",
+      "src_components_taskmodal",
+      "src_components_taskmodal_emptyform",
+      "src_components_taskmodal_emptywindow",
+      "src_components_taskmodal_formfromtask",
+      "src_components_taskmodal_taskmodal",
+      "src_utils_date_formatduration",
+      "src_utils_date_taskdurationminutes",
+      "src_utils_date_totalscheduledminutes",
+      "src_utils_date_totalworkwindowminutes",
+      "src_utils_date_workwindowdurationminutes",
+      "src_utils_tasks_taskprogressfromwindows",
+      "src_utils_tasks_workwindowprogress",
+      "src_utils_tasks_workwindowworkedminutes"
+    ],
+    "5": [
+      "src_components_emptystate",
+      "src_components_emptystate_emptystate",
+      "src_components_incompletetracker",
+      "src_components_incompletetracker_incompletetracker",
+      "src_components_progressring",
+      "src_components_progressring_progressring",
+      "src_components_weeklyscheduler",
+      "src_components_weeklyscheduler_milestonecolors",
+      "src_components_weeklyscheduler_nextfourteendates",
+      "src_components_weeklyscheduler_weeklyscheduler",
+      "src_utils_date_date_formatter",
+      "src_utils_date_formatdate",
+      "src_views_dashboard",
+      "src_views_dashboard_dashboard"
+    ],
+    "6": [
+      "src_utils_date",
+      "src_utils_date_addmonths",
+      "src_utils_date_availableworkwindows",
+      "src_utils_date_formatmonth",
+      "src_utils_date_formattime",
+      "src_utils_date_formattimerange",
+      "src_utils_date_getcalendardays",
+      "src_utils_date_isdateincurrentweek",
+      "src_utils_date_minutestotime",
+      "src_utils_date_month_formatter",
+      "src_utils_date_startofweek",
+      "src_utils_date_taskwindows"
+    ],
+    "7": [
+      "package_devdependencies",
+      "package_devdependencies_tailwindcss",
+      "package_devdependencies_tailwindcss_vite",
+      "package_devdependencies_vite",
+      "package_devdependencies_vite_plugin_pwa",
+      "package_devdependencies_vitejs_plugin_react",
+      "tailwindcss",
+      "tailwindcss_vite",
+      "vite",
+      "vite_plugin_pwa",
+      "vitejs_plugin_react"
+    ],
+    "8": [
+      "vercel",
+      "vercel_buildcommand",
+      "vercel_framework",
+      "vercel_headers",
+      "vercel_installcommand",
+      "vercel_outputdirectory",
+      "vercel_rewrites",
+      "vercel_schema"
+    ],
+    "9": [
+      "agents_rules_graphify_cli",
+      "agents_rules_graphify_graphify",
+      "agents_rules_graphify_mcp",
+      "agents_workflows_graphify_graphify",
+      "agents_workflows_graphify_skill"
+    ],
+    "10": [
+      "src_pwa",
+      "src_pwa_onofflineready",
+      "src_pwa_onregisteredsw"
+    ],
+    "11": [
+      "src_components_statcard",
+      "src_components_statcard_statcard"
+    ],
+    "12": [
+      "index_html"
+    ],
+    "13": [
+      "localstorage_persistence"
+    ],
+    "14": [
+      "public_apple_touch_icon_png"
+    ],
+    "15": [
+      "public_favicon_svg"
+    ],
+    "16": [
+      "public_icons_icon_192_png"
+    ],
+    "17": [
+      "public_icons_icon_512_png"
+    ],
+    "18": [
+      "public_icons_maskable_icon_512_png"
+    ],
+    "19": [
+      "pwa_support"
+    ],
+    "20": [
+      "readme"
+    ],
+    "21": [
+      "vite_config"
+    ]
+  },
+  "cohesion": {
+    "0": 0.1066066066066066,
+    "1": 0.09523809523809523,
+    "2": 0.20915032679738563,
+    "3": 0.33986928104575165,
+    "4": 0.36764705882352944,
+    "5": 0.25274725274725274,
+    "6": 0.25757575757575757,
+    "7": 0.18181818181818182,
+    "8": 0.25,
+    "9": 0.4,
+    "10": 0.6666666666666666,
+    "11": 1.0,
+    "12": 1.0,
+    "13": 1.0,
+    "14": 1.0,
+    "15": 1.0,
+    "16": 1.0,
+    "17": 1.0,
+    "18": 1.0,
+    "19": 1.0,
+    "20": 1.0,
+    "21": 1.0
+  },
+  "gods": [
+    {
+      "id": "src_utils_date_localdatekey",
+      "label": "localDateKey()",
+      "degree": 18
+    },
+    {
+      "id": "src_utils_date_fromdatekey",
+      "label": "fromDateKey()",
+      "degree": 16
+    },
+    {
+      "id": "src_app_app",
+      "label": "App()",
+      "degree": 14
+    },
+    {
+      "id": "src_utils_date_formatdate",
+      "label": "formatDate()",
+      "degree": 13
+    },
+    {
+      "id": "src_utils_date_workwindowdurationminutes",
+      "label": "workWindowDurationMinutes()",
+      "degree": 11
+    },
+    {
+      "id": "src_lib_supabase_issupabaseconfigured",
+      "label": "isSupabaseConfigured()",
+      "degree": 11
+    },
+    {
+      "id": "src_components_taskcard_taskcard",
+      "label": "TaskCard()",
+      "degree": 10
+    },
+    {
+      "id": "src_utils_tasks_createtask",
+      "label": "createTask()",
+      "degree": 10
+    },
+    {
+      "id": "src_components_taskmodal_taskmodal",
+      "label": "TaskModal()",
+      "degree": 9
+    },
+    {
+      "id": "src_utils_date_totalworkwindowminutes",
+      "label": "totalWorkWindowMinutes()",
+      "degree": 9
+    }
+  ],
+  "surprises": [
+    {
+      "source": "App()",
+      "target": "useTasks()",
+      "source_files": [
+        "src/App.jsx",
+        "src/hooks/useTasks.js"
+      ],
+      "confidence": "EXTRACTED",
+      "relation": "calls",
+      "why": "bridges separate communities"
+    },
+    {
+      "source": "App()",
+      "target": "formatDate()",
+      "source_files": [
+        "src/App.jsx",
+        "src/utils/date.js"
+      ],
+      "confidence": "EXTRACTED",
+      "relation": "calls",
+      "why": "bridges separate communities"
+    },
+    {
+      "source": "App()",
+      "target": "fromDateKey()",
+      "source_files": [
+        "src/App.jsx",
+        "src/utils/date.js"
+      ],
+      "confidence": "EXTRACTED",
+      "relation": "calls",
+      "why": "bridges separate communities"
+    },
+    {
+      "source": "TaskCard()",
+      "target": "formatDate()",
+      "source_files": [
+        "src/components/TaskCard.jsx",
+        "src/utils/date.js"
+      ],
+      "confidence": "EXTRACTED",
+      "relation": "calls",
+      "why": "bridges separate communities"
+    },
+    {
+      "source": "TaskCard()",
+      "target": "formatTimeRange()",
+      "source_files": [
+        "src/components/TaskCard.jsx",
+        "src/utils/date.js"
+      ],
+      "confidence": "EXTRACTED",
+      "relation": "calls",
+      "why": "bridges separate communities"
+    }
+  ],
+  "tokens": {
+    "input": 1227,
+    "output": 1077
+  }
+}

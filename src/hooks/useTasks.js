@@ -1,14 +1,20 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import {
   createTask,
   refreshExpiredTaskWindows,
   removeStaleIncompleteTasks,
   updateTaskValues,
 } from "../utils/tasks";
-
-const TASKS_KEY = "planora.tasks.v1";
-const BACKUP_KEY = "planora.tasks.backup.v1";
-const SAVED_AT_KEY = "planora.savedAt";
+import {
+  BACKUP_KEY,
+  flushCloudSync,
+  hydrateFromCloud,
+  initOnlineSync,
+  SAVED_AT_KEY,
+  scheduleCloudSync,
+  TASKS_KEY,
+} from "../services/taskSync";
+import { isSupabaseConfigured } from "../lib/supabase";
 
 function parseTasks(value, getDayEnd = null) {
   try {
@@ -26,19 +32,52 @@ function loadTasks(getDayEnd = null) {
   return backup || [];
 }
 
-function persistTasks(tasks) {
+function persistTasks(tasks, syncToCloud = true) {
   const existing = localStorage.getItem(TASKS_KEY);
   if (parseTasks(existing)) localStorage.setItem(BACKUP_KEY, existing);
   localStorage.setItem(TASKS_KEY, JSON.stringify(tasks));
   localStorage.setItem(SAVED_AT_KEY, new Date().toISOString());
+  // Cloud sync is async; LocalStorage remains the immediate source of truth.
+  if (syncToCloud) scheduleCloudSync(tasks);
 }
 
 export function useTasks(getDayEnd = null) {
   const [tasks, setTasks] = useState(() => removeStaleIncompleteTasks(loadTasks(getDayEnd), getDayEnd));
   const [savedAt, setSavedAt] = useState(() => localStorage.getItem(SAVED_AT_KEY));
+  const tasksRef = useRef(tasks);
+  tasksRef.current = tasks;
+  const cloudReadyRef = useRef(!isSupabaseConfigured());
+
+  // Startup: merge cached tasks with Supabase snapshot when online.
+  useEffect(() => {
+    if (!isSupabaseConfigured()) return undefined;
+
+    let cancelled = false;
+
+    hydrateFromCloud(tasksRef.current, localStorage.getItem(SAVED_AT_KEY))
+      .then(({ tasks: merged, pushLocal }) => {
+        if (cancelled) return;
+        const next = removeStaleIncompleteTasks(merged, getDayEnd);
+        setTasks((current) => {
+          if (JSON.stringify(current) === JSON.stringify(next)) return current;
+          return next;
+        });
+        if (pushLocal) flushCloudSync(next);
+      })
+      .finally(() => {
+        if (!cancelled) cloudReadyRef.current = true;
+      });
+
+    return () => {
+      cancelled = true;
+    };
+  }, [getDayEnd]);
+
+  // Flush pending changes when connectivity returns.
+  useEffect(() => initOnlineSync(() => tasksRef.current), []);
 
   useEffect(() => {
-    persistTasks(tasks);
+    persistTasks(tasks, cloudReadyRef.current);
     setSavedAt(new Date().toISOString());
   }, [tasks]);
 

@@ -1,0 +1,192 @@
+{
+  "package.json": {
+    "mtime": 1785260666.982259,
+    "ast_hash": "fe7667b7b3bde18091dd7c0ef0a2cbc9",
+    "semantic_hash": "fe7667b7b3bde18091dd7c0ef0a2cbc9"
+  },
+  "src/App.jsx": {
+    "mtime": 1783965860.069775,
+    "ast_hash": "9a5bfa6c6ebf5d71e206ab54c4058aea",
+    "semantic_hash": "9a5bfa6c6ebf5d71e206ab54c4058aea"
+  },
+  "src/components/AnimatedAura.jsx": {
+    "mtime": 1783451314.0699818,
+    "ast_hash": "5385f0ee5d29267b8894e74b9d70a508",
+    "semantic_hash": "5385f0ee5d29267b8894e74b9d70a508"
+  },
+  "src/components/DailyTimePanel.jsx": {
+    "mtime": 1783965861.4950671,
+    "ast_hash": "809a59745f7d304acf16899661f5cd89",
+    "semantic_hash": "809a59745f7d304acf16899661f5cd89"
+  },
+  "src/components/EmptyState.jsx": {
+    "mtime": 1783965862.002857,
+    "ast_hash": "aa3292cc13fe55fd6ce0f7a5138a4e12",
+    "semantic_hash": "aa3292cc13fe55fd6ce0f7a5138a4e12"
+  },
+  "src/components/Header.jsx": {
+    "mtime": 1783955546.7713249,
+    "ast_hash": "d49b2b1e51c81101000dce1445b64f6c",
+    "semantic_hash": "d49b2b1e51c81101000dce1445b64f6c"
+  },
+  "src/components/IncompleteTracker.jsx": {
+    "mtime": 1783965862.536385,
+    "ast_hash": "a719d94d1891d7759392300c2cc78da6",
+    "semantic_hash": "a719d94d1891d7759392300c2cc78da6"
+  },
+  "src/components/ProgressRing.jsx": {
+    "mtime": 1783965863.037333,
+    "ast_hash": "9e49ee0a9c052fbe0fd7601582481668",
+    "semantic_hash": "9e49ee0a9c052fbe0fd7601582481668"
+  },
+  "src/components/Sidebar.jsx": {
+    "mtime": 1783965865.027208,
+    "ast_hash": "fe6f7c156f18e87f8ee971e25b246685",
+    "semantic_hash": "fe6f7c156f18e87f8ee971e25b246685"
+  },
+  "src/components/StatCard.jsx": {
+    "mtime": 1782398067.1720016,
+    "ast_hash": "29d5bd228370e807a8c3489dce311020",
+    "semantic_hash": "29d5bd228370e807a8c3489dce311020"
+  },
+  "src/components/TaskCard.jsx": {
+    "mtime": 1783965864.5520332,
+    "ast_hash": "9d84d2d9c2215752d9465e71b57401ef",
+    "semantic_hash": "9d84d2d9c2215752d9465e71b57401ef"
+  },
+  "src/components/TaskModal.jsx": {
+    "mtime": 1783965864.084806,
+    "ast_hash": "f6d1e7d6a9130cc6604ec4c4a10ed39f",
+    "semantic_hash": "f6d1e7d6a9130cc6604ec4c4a10ed39f"
+  },
+  "src/components/Toast.jsx": {
+    "mtime": 1783965863.543576,
+    "ast_hash": "9b5e539186d31a2b698c3529a66e6a27",
+    "semantic_hash": "9b5e539186d31a2b698c3529a66e6a27"
+  },
+  "src/components/WeeklyScheduler.jsx": {
+    "mtime": 1783965861.0538566,
+    "ast_hash": "85cbc1d8eb0ae19a2702a1c1a7cd4a2b",
+    "semantic_hash": "85cbc1d8eb0ae19a2702a1c1a7cd4a2b"
+  },
+  "src/hooks/usePlannerSettings.js": {
+    "mtime": 1782398067.197092,
+    "ast_hash": "3817718e2fb99efd0973c149d9a86a8b",
+    "semantic_hash": "3817718e2fb99efd0973c149d9a86a8b"
+  },
+  "src/hooks/useTaskLibrary.js": {
+    "mtime": 1782398067.197092,
+    "ast_hash": "6dc2ebb5a2504e6f175ed9ff3223c53a",
+    "semantic_hash": "6dc2ebb5a2504e6f175ed9ff3223c53a"
+  },
+  "src/hooks/useTaskMilestones.js": {
+    "mtime": 1782398067.197092,
+    "ast_hash": "df7282a1e8a29a9d8953c13308822895",
+    "semantic_hash": "df7282a1e8a29a9d8953c13308822895"
+  },
+  "src/hooks/useTasks.js": {
+    "mtime": 1785260704.2329302,
+    "ast_hash": "2707c760ba5ab2d508b8b28659200744",
+    "semantic_hash": "2707c760ba5ab2d508b8b28659200744"
+  },
+  "src/hooks/useTheme.js": {
+    "mtime": 1783955551.0398943,
+    "ast_hash": "fa643dc6f1e55a9d59fdef695d3e2d24",
+    "semantic_hash": "fa643dc6f1e55a9d59fdef695d3e2d24"
+  },
+  "src/main.jsx": {
+    "mtime": 1782398067.1343737,
+    "ast_hash": "80e343109a9ab21f4d1b94e837877eff",
+    "semantic_hash": "80e343109a9ab21f4d1b94e837877eff"
+  },
+  "src/pwa.js": {
+    "mtime": 1782398067.1392183,
+    "ast_hash": "63f3b0fab28065cf6f3eb5c447422364",
+    "semantic_hash": "63f3b0fab28065cf6f3eb5c447422364"
+  },
+  "src/utils/date.js": {
+    "mtime": 1783451314.0699818,
+    "ast_hash": "f357b0a0f25ae56bb993fd110f21a9c1",
+    "semantic_hash": "f357b0a0f25ae56bb993fd110f21a9c1"
+  },
+  "src/utils/tasks.js": {
+    "mtime": 1783955549.3440893,
+    "ast_hash": "c89db7bea96c26ca835941fe7667129b",
+    "semantic_hash": "c89db7bea96c26ca835941fe7667129b"
+  },
+  "src/views/Dashboard.jsx": {
+    "mtime": 1783965860.5452938,
+    "ast_hash": "f991c8d2932b7dbc2eb13075793dd1f4",
+    "semantic_hash": "f991c8d2932b7dbc2eb13075793dd1f4"
+  },
+  "vercel.json": {
+    "mtime": 1782398067.0871882,
+    "ast_hash": "e14362a4677a1402b7fb04af1c5d9808",
+    "semantic_hash": "e14362a4677a1402b7fb04af1c5d9808"
+  },
+  "vite.config.js": {
+    "mtime": 1782398067.0908706,
+    "ast_hash": "29809eaf15e906a1d7e06fa441410806",
+    "semantic_hash": "29809eaf15e906a1d7e06fa441410806"
+  },
+  "src/lib/supabase.js": {
+    "mtime": 1785260679.371005,
+    "ast_hash": "a128ab1723a95a6ef31f48baed7252ab",
+    "semantic_hash": "a128ab1723a95a6ef31f48baed7252ab"
+  },
+  "src/services/taskSync.js": {
+    "mtime": 1785260679.371005,
+    "ast_hash": "0ac6650e12ec78a16837c29267a11303",
+    "semantic_hash": "0ac6650e12ec78a16837c29267a11303"
+  },
+  "supabase/schema.sql": {
+    "mtime": 1785260680.1927397,
+    "ast_hash": "3e35c651f84891238bff6a5d035b5daa",
+    "semantic_hash": "3e35c651f84891238bff6a5d035b5daa"
+  },
+  ".agents/rules/graphify.md": {
+    "mtime": 1782843017.0973885,
+    "ast_hash": "a0e4d192b9e2e17256124dbfc8e24e6a",
+    "semantic_hash": ""
+  },
+  ".agents/workflows/graphify.md": {
+    "mtime": 1782843017.0973885,
+    "ast_hash": "637776aa6f7496d069afe7520c845c8a",
+    "semantic_hash": ""
+  },
+  "README.md": {
+    "mtime": 1785260837.2045002,
+    "ast_hash": "128d6df0ca347895e96639c711776754",
+    "semantic_hash": "128d6df0ca347895e96639c711776754"
+  },
+  "index.html": {
+    "mtime": 1782398067.0692754,
+    "ast_hash": "1e6c53ce64163862c24d6487b39f145c",
+    "semantic_hash": "1e6c53ce64163862c24d6487b39f145c"
+  },
+  "public/apple-touch-icon.png": {
+    "mtime": 1782398067.0988796,
+    "ast_hash": "9400ac189f3ed28dceda3579fa7c436f",
+    "semantic_hash": "9400ac189f3ed28dceda3579fa7c436f"
+  },
+  "public/favicon.svg": {
+    "mtime": 1782398067.1028733,
+    "ast_hash": "7d9bc5f4d9b9dcef12b2bbe7be06e4aa",
+    "semantic_hash": "7d9bc5f4d9b9dcef12b2bbe7be06e4aa"
+  },
+  "public/icons/icon-192.png": {
+    "mtime": 1782398067.1048758,
+    "ast_hash": "457055936020f132924957dab4248d73",
+    "semantic_hash": "457055936020f132924957dab4248d73"
+  },
+  "public/icons/icon-512.png": {
+    "mtime": 1782398067.1145928,
+    "ast_hash": "1086f19e30d0bc5c2493cbb474f62a92",
+    "semantic_hash": "1086f19e30d0bc5c2493cbb474f62a92"
+  },
+  "public/icons/maskable-icon-512.png": {
+    "mtime": 1782398067.1185963,
+    "ast_hash": "d787d74d8c567239ee625f170cda2322",
+    "semantic_hash": "d787d74d8c567239ee625f170cda2322"
+  }
+}

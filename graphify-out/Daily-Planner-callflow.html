@@ -1,0 +1,2990 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Daily-Planner — Complete Call Flow &amp; Architecture Documentation</title>
+<script src="https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.min.js"></script>
+<style>
+:root {
+  --bg: #0f172a; --surface: #1e293b; --border: #334155;
+  --text: #e2e8f0; --muted: #94a3b8; --accent: #38bdf8;
+  --warn: #fbbf24; --err: #f87171; --ok: #34d399;
+}
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body { font-family: 'Segoe UI', system-ui, -apple-system, sans-serif; background: var(--bg); color: var(--text); line-height: 1.7; }
+.container { max-width: 1200px; margin: 0 auto; padding: 40px 24px; }
+h1 { font-size: 2.4rem; margin-bottom: 8px; background: linear-gradient(135deg, var(--accent), #a78bfa); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
+h2 { font-size: 1.7rem; margin: 48px 0 16px; padding-bottom: 8px; border-bottom: 2px solid var(--accent); }
+h3 { font-size: 1.25rem; margin: 32px 0 12px; color: var(--accent); }
+h4 { font-size: 1.05rem; margin: 20px 0 8px; color: var(--warn); }
+p { margin: 8px 0; color: var(--muted); }
+.subtitle { color: var(--muted); font-size: 1.1rem; margin-bottom: 32px; }
+.mermaid { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 24px; margin: 20px 0; overflow-x: auto; position: relative; }
+.mermaid.is-enhanced { padding: 0; overflow: hidden; min-height: 260px; }
+.mermaid-viewport { padding: 54px 24px 24px; overflow: hidden; cursor: grab; touch-action: none; min-height: 260px; }
+.mermaid-viewport.is-dragging { cursor: grabbing; }
+.mermaid-viewport svg { max-width: none !important; height: auto; transform-origin: 0 0; transition: transform 120ms ease; }
+.mermaid-toolbar { position: absolute; top: 10px; right: 10px; z-index: 3; display: flex; align-items: center; gap: 6px; padding: 6px; background: rgba(15,23,42,0.92); border: 1px solid var(--border); border-radius: 8px; box-shadow: 0 8px 24px rgba(0,0,0,0.28); }
+.mermaid-toolbar button, .mermaid-toolbar .zoom-level { height: 28px; min-width: 32px; border: 1px solid var(--border); border-radius: 6px; background: #1e293b; color: var(--text); font: 600 0.78rem system-ui, sans-serif; display: inline-flex; align-items: center; justify-content: center; }
+.mermaid-toolbar button { cursor: pointer; }
+.mermaid-toolbar button:hover { border-color: var(--accent); color: var(--accent); }
+.mermaid-toolbar .zoom-level { min-width: 52px; color: var(--muted); background: transparent; }
+.call-table { width: 100%; border-collapse: collapse; margin: 16px 0; font-size: 0.92rem; }
+.call-table th { background: #1a2744; color: var(--accent); text-align: left; padding: 10px 14px; border: 1px solid var(--border); }
+.call-table td { padding: 8px 14px; border: 1px solid var(--border); vertical-align: top; }
+.call-table tr:nth-child(even) { background: rgba(255,255,255,0.02); }
+.tag { display: inline-block; padding: 2px 8px; border-radius: 4px; font-size: 0.8rem; font-weight: 600; }
+.tag-async { background: #7c3aed33; color: #a78bfa; }
+.tag-class { background: #05966933; color: var(--ok); }
+.tag-func { background: #2563eb33; color: var(--accent); }
+.tag-cmd { background: #d9770633; color: var(--warn); }
+.tag-endpoint { background: #dc262633; color: var(--err); }
+.tag-hook { background: #db277733; color: #f472b6; }
+.card { background: var(--surface); border: 1px solid var(--border); border-radius: 10px; padding: 20px; margin: 16px 0; }
+.grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(340px, 1fr)); gap: 16px; margin: 16px 0; }
+.arrow-chain { font-family: 'Fira Code', monospace; font-size: 0.85rem; color: var(--accent); padding: 10px; background: rgba(56,189,248,0.06); border-radius: 6px; }
+code { font-family: 'Fira Code', 'Cascadia Code', monospace; background: rgba(255,255,255,0.06); padding: 1px 6px; border-radius: 3px; font-size: 0.88em; }
+ul, ol { margin: 8px 0 8px 24px; color: var(--muted); }
+li { margin: 4px 0; }
+a { color: var(--accent); }
+hr { border: none; border-top: 1px solid var(--border); margin: 40px 0; }
+.nav { position: sticky; top: 0; background: var(--bg); z-index: 10; padding: 12px 0; border-bottom: 1px solid var(--border); display: flex; gap: 20px; flex-wrap: wrap; font-size: 0.9rem; }
+.nav a { text-decoration: none; }
+.nav a:hover { text-decoration: underline; }
+@media (max-width: 768px) { .container { padding: 16px; } h1 { font-size: 1.8rem; } }
+
+</style>
+</head>
+<body>
+<div class="container">
+
+<h1>Daily-Planner — Complete Call Flow &amp; Architecture Documentation</h1>
+<p class="subtitle">Generated from graphify knowledge graph: 189 nodes, 398 edges, 19 communities. Commit: e8bb6db</p>
+
+<div class="nav">
+    <a href="#overview">Architecture Overview</a>
+    <a href="#build-graph">Graph Build</a>
+    <a href="#outputs-docs">Outputs &amp; Docs</a>
+    <a href="#cli-skills">CLI &amp; Skill Installers</a>
+    <a href="#date-js">date.js</a>
+    <a href="#taskmodal-jsx">TaskModal.jsx</a>
+    <a href="#app-jsx">App.jsx</a>
+    <a href="#tasks-js">tasks.js</a>
+    <a href="#dashboard-jsx">Dashboard.jsx</a>
+    <a href="#graphify-md">graphify.md</a>
+    <a href="#graphify-md-2a5baa">graphify.md</a>
+    <a href="#statcard-jsx">StatCard.jsx</a>
+    <a href="#pwa-icon-192x192">PWA Icon 192x192</a>
+    <a href="#pwa-icon-512x512">PWA Icon 512x512</a>
+    <a href="#maskable-pwa-icon">Maskable PWA Icon</a>
+    <a href="#other">Other</a>
+</div>
+
+<!-- ====== Architecture Overview ====== -->
+<h2 id="overview">1. Architecture Overview</h2>
+
+<div class="mermaid">
+
+%%{init: {"theme": "dark", "themeVariables": {"fontSize": "15.0px", "fontFamily": "Segoe UI, system-ui, sans-serif", "primaryColor": "#1e293b", "primaryTextColor": "#e2e8f0", "primaryBorderColor": "#38bdf8", "secondaryColor": "#0f172a", "tertiaryColor": "#334155", "lineColor": "#64748b", "textColor": "#e2e8f0"}, "flowchart": {"htmlLabels": true, "curve": "basis", "nodeSpacing": 48, "rankSpacing": 64, "padding": 14, "diagramPadding": 10, "useMaxWidth": true}}}%%
+flowchart LR
+    BUILD_GRAPH_321CBB04("Graph Build<br/><small>40 nodes</small>")
+    class BUILD_GRAPH_321CBB04 module;
+    OUTPUTS_DOCS_ED82387C("Outputs &amp; Docs<br/><small>7 nodes</small>")
+    class OUTPUTS_DOCS_ED82387C module;
+    CLI_SKILLS_9964CBB8("CLI &amp; Skill Installers<br/><small>15 nodes</small>")
+    class CLI_SKILLS_9964CBB8 module;
+    DATE_JS_E69CC0B9("date.js<br/><small>29 nodes</small>")
+    class DATE_JS_E69CC0B9 module;
+    TASKMODAL_JSX_BFE42CD7("TaskModal.jsx<br/><small>28 nodes</small>")
+    class TASKMODAL_JSX_BFE42CD7 module;
+    APP_JSX_9B389801("App.jsx<br/><small>26 nodes</small>")
+    class APP_JSX_9B389801 module;
+    TASKS_JS_7779E973("tasks.js<br/><small>18 nodes</small>")
+    class TASKS_JS_7779E973 module;
+    DASHBOARD_JSX_BEEE6E47("Dashboard.jsx<br/><small>14 nodes</small>")
+    class DASHBOARD_JSX_BEEE6E47 module;
+    GRAPHIFY_MD_CFF9AA95("graphify.md<br/><small>2 nodes</small>")
+    class GRAPHIFY_MD_CFF9AA95 module;
+    GRAPHIFY_MD_2A5BAA_77543D6B("graphify.md<br/><small>2 nodes</small>")
+    class GRAPHIFY_MD_2A5BAA_77543D6B module;
+    STATCARD_JSX_FCA1F674("StatCard.jsx<br/><small>2 nodes</small>")
+    class STATCARD_JSX_FCA1F674 module;
+    PWA_ICON_192X192_32526255("PWA Icon 192x192<br/><small>1 nodes</small>")
+    class PWA_ICON_192X192_32526255 module;
+    PWA_ICON_512X512_911F7E83("PWA Icon 512x512<br/><small>1 nodes</small>")
+    class PWA_ICON_512X512_911F7E83 module;
+    MASKABLE_PWA_ICON_5DD8101D("Maskable PWA Icon<br/><small>1 nodes</small>")
+    class MASKABLE_PWA_ICON_5DD8101D module;
+    OTHER_D0941E68("Other<br/><small>3 nodes</small>")
+    class OTHER_D0941E68 module;
+    TASKMODAL_JSX_BFE42CD7 -->|contains x23| DATE_JS_E69CC0B9
+    APP_JSX_9B389801 -->|imports x10| DATE_JS_E69CC0B9
+    TASKMODAL_JSX_BFE42CD7 -->|imports x9| DASHBOARD_JSX_BEEE6E47
+    TASKS_JS_7779E973 -->|imports x8| DATE_JS_E69CC0B9
+    APP_JSX_9B389801 -->|imports x4| TASKMODAL_JSX_BFE42CD7
+    DATE_JS_E69CC0B9 -->|calls x4| APP_JSX_9B389801
+    DASHBOARD_JSX_BEEE6E47 -->|imports x4| DATE_JS_E69CC0B9
+    APP_JSX_9B389801 -->|imports x3| DASHBOARD_JSX_BEEE6E47
+    DATE_JS_E69CC0B9 -->|contains x3| TASKMODAL_JSX_BFE42CD7
+    APP_JSX_9B389801 -->|imports x2| TASKS_JS_7779E973
+    DATE_JS_E69CC0B9 -->|calls x2| DASHBOARD_JSX_BEEE6E47
+    DASHBOARD_JSX_BEEE6E47 -->|imports x2| TASKMODAL_JSX_BFE42CD7
+    classDef entry fill:#422006,stroke:#fbbf24,color:#fde68a,stroke-width:1px;
+    classDef api fill:#450a0a,stroke:#f87171,color:#fee2e2,stroke-width:1px;
+    classDef async fill:#2e1065,stroke:#a78bfa,color:#ede9fe,stroke-width:1px;
+    classDef klass fill:#064e3b,stroke:#34d399,color:#d1fae5,stroke-width:1px;
+    classDef ui fill:#831843,stroke:#f472b6,color:#fce7f3,stroke-width:1px;
+    classDef module fill:#172554,stroke:#60a5fa,color:#dbeafe,stroke-width:1px;
+    classDef test fill:#3f3f46,stroke:#a1a1aa,color:#f4f4f5,stroke-width:1px;
+    classDef concept fill:#292524,stroke:#a8a29e,color:#fafaf9,stroke-dasharray:4 3;
+    classDef function fill:#0f172a,stroke:#38bdf8,color:#e0f2fe,stroke-width:1px;
+</div>
+
+<div class="grid">
+  <div class="card">
+    <h4>Architecture Layers</h4>
+    <table style="width:100%;font-size:0.85rem;">
+      <tr><th>Layer</th><th>Nodes</th><th>Communities</th></tr>
+      <tr><td>Graph Build</td><td>40</td><td><code>2, 6, 7</code></td></tr><tr><td>Outputs &amp; Docs</td><td>7</td><td><code>8</code></td></tr><tr><td>CLI &amp; Skill Installers</td><td>15</td><td><code>9</code></td></tr><tr><td>date.js</td><td>29</td><td><code>1</code></td></tr><tr><td>TaskModal.jsx</td><td>28</td><td><code>3</code></td></tr><tr><td>App.jsx</td><td>26</td><td><code>0</code></td></tr><tr><td>tasks.js</td><td>18</td><td><code>4</code></td></tr><tr><td>Dashboard.jsx</td><td>14</td><td><code>5</code></td></tr><tr><td>graphify.md</td><td>2</td><td><code>14</code></td></tr><tr><td>graphify.md</td><td>2</td><td><code>15</code></td></tr><tr><td>StatCard.jsx</td><td>2</td><td><code>16</code></td></tr><tr><td>PWA Icon 192x192</td><td>1</td><td><code>10</code></td></tr><tr><td>PWA Icon 512x512</td><td>1</td><td><code>11</code></td></tr><tr><td>Maskable PWA Icon</td><td>1</td><td><code>12</code></td></tr><tr><td>Other</td><td>3</td><td><code>13, 17, 18</code></td></tr>
+    </table>
+  </div>
+  <div class="card">
+    <h4>Core Flow</h4>
+    <div class="arrow-chain">Graph Build -&gt; Outputs &amp; Docs -&gt; CLI &amp; Skill Installers -&gt; date.js -&gt; App.jsx -&gt; TaskModal.jsx -&gt; Dashboard.jsx</div>
+  </div>
+</div>
+<div class="grid">
+  <div class="card">
+    <h4>Graph Report Highlights</h4>
+    <ul>
+      <li>189 nodes · 398 edges · 19 communities (11 shown, 8 thin omitted)</li>
+      <li>Extraction: 98% EXTRACTED · 2% INFERRED · 0% AMBIGUOUS · INFERRED: 7 edges (avg confidence: 0.5)</li>
+      <li>Token cost: 0 input · 0 output</li>
+      <li>1. `localDateKey()` - 18 edges</li>
+      <li>2. `fromDateKey()` - 16 edges</li>
+      <li>3. `App()` - 14 edges</li>
+    </ul>
+  </div>
+</div>
+<hr>
+<!-- ====== 2. Graph Build ====== -->
+<h2 id="build-graph">2. Graph Build</h2>
+<p>Graph Build groups implementation around packagejson, verceljson, react, vite, mostly in package.json, vercel.json. This section covers 40 nodes and 38 internal edges; the diagram shows only representative relationships to stay readable.</p>
+
+<div class="mermaid">
+%%{init: {"theme": "dark", "themeVariables": {"fontSize": "15.0px", "fontFamily": "Segoe UI, system-ui, sans-serif", "primaryColor": "#1e293b", "primaryTextColor": "#e2e8f0", "primaryBorderColor": "#38bdf8", "secondaryColor": "#0f172a", "tertiaryColor": "#334155", "lineColor": "#64748b", "textColor": "#e2e8f0"}, "flowchart": {"htmlLabels": true, "curve": "basis", "nodeSpacing": 48, "rankSpacing": 64, "padding": 14, "diagramPadding": 10, "useMaxWidth": true}}}%%
+flowchart LR
+    %% Section: Graph Build (40 nodes, 38 edges)
+    package_dependencies_gsap_566c2069("gsap<br/><small>package.json</small>")
+    package_dependencies_react_a04d7d7e("react<br/><small>package.json</small>")
+    package_dependencies_react_dom_87814871("react-dom<br/><small>package.json</small>")
+    package_dependencies_supabase_supabase_js_5f3eefaf("@supabase/supabase-js<br/><small>package.json</small>")
+    package_devdependencies_tailwindcss_9686c9d3("tailwindcss<br/><small>package.json</small>")
+    package_devdependencies_tailwindcss_vite_72dc09ef("@tailwindcss/vite<br/><small>package.json</small>")
+    supabase_supabase_js_8d1cdb7b("@supabase/supabase-js<br/><small>package.json</small>")
+    gsap_61ba4048("gsap<br/><small>package.json</small>")
+    react_6b810c90("react<br/><small>package.json</small>")
+    react_dom_1c239ab9("react-dom<br/><small>package.json</small>")
+    tailwindcss_vite_c2e1cd5d("@tailwindcss/vite<br/><small>package.json</small>")
+    package_devdependencies_vitejs_plugin_react_f76e70ae("@vitejs/plugin-react<br/><small>package.json</small>")
+    vitejs_plugin_react_e92d0332("@vitejs/plugin-react<br/><small>package.json</small>")
+    tailwindcss_34a67857("tailwindcss<br/><small>package.json</small>")
+    package_devdependencies_vite_7fdfa80e("vite<br/><small>package.json</small>")
+    vite_9907d3c4("vite<br/><small>package.json</small>")
+    package_devdependencies_vite_plugin_pwa_84e6e578("vite-plugin-pwa<br/><small>package.json</small>")
+    vite_plugin_pwa_5fca3a8e("vite-plugin-pwa<br/><small>package.json</small>")
+    package_dependencies_supabase_supabase_js_5f3eefaf -->|imports| supabase_supabase_js_8d1cdb7b
+    package_dependencies_gsap_566c2069 -->|imports| gsap_61ba4048
+    package_dependencies_react_a04d7d7e -->|imports| react_6b810c90
+    package_dependencies_react_dom_87814871 -->|imports| react_dom_1c239ab9
+    package_devdependencies_tailwindcss_vite_72dc09ef -->|imports| tailwindcss_vite_c2e1cd5d
+    package_devdependencies_vitejs_plugin_react_f76e70ae -->|imports| vitejs_plugin_react_e92d0332
+    package_devdependencies_tailwindcss_9686c9d3 -->|imports| tailwindcss_34a67857
+    package_devdependencies_vite_7fdfa80e -->|imports| vite_9907d3c4
+    package_devdependencies_vite_plugin_pwa_84e6e578 -->|imports| vite_plugin_pwa_5fca3a8e
+    %% Omitted for readability: 22 nodes, 0 edges
+    class package_dependencies_gsap_566c2069 function;
+    class package_dependencies_react_a04d7d7e function;
+    class package_dependencies_react_dom_87814871 function;
+    class package_dependencies_supabase_supabase_js_5f3eefaf function;
+    class package_devdependencies_tailwindcss_9686c9d3 function;
+    class package_devdependencies_tailwindcss_vite_72dc09ef function;
+    class supabase_supabase_js_8d1cdb7b function;
+    class gsap_61ba4048 function;
+    class react_6b810c90 function;
+    class react_dom_1c239ab9 function;
+    class tailwindcss_vite_c2e1cd5d function;
+    class package_devdependencies_vitejs_plugin_react_f76e70ae function;
+    class vitejs_plugin_react_e92d0332 function;
+    class tailwindcss_34a67857 function;
+    class package_devdependencies_vite_7fdfa80e function;
+    class vite_9907d3c4 function;
+    class package_devdependencies_vite_plugin_pwa_84e6e578 function;
+    class vite_plugin_pwa_5fca3a8e function;
+    classDef entry fill:#422006,stroke:#fbbf24,color:#fde68a,stroke-width:1px;
+    classDef api fill:#450a0a,stroke:#f87171,color:#fee2e2,stroke-width:1px;
+    classDef async fill:#2e1065,stroke:#a78bfa,color:#ede9fe,stroke-width:1px;
+    classDef klass fill:#064e3b,stroke:#34d399,color:#d1fae5,stroke-width:1px;
+    classDef ui fill:#831843,stroke:#f472b6,color:#fce7f3,stroke-width:1px;
+    classDef module fill:#172554,stroke:#60a5fa,color:#dbeafe,stroke-width:1px;
+    classDef test fill:#3f3f46,stroke:#a1a1aa,color:#f4f4f5,stroke-width:1px;
+    classDef concept fill:#292524,stroke:#a8a29e,color:#fafaf9,stroke-dasharray:4 3;
+    classDef function fill:#0f172a,stroke:#38bdf8,color:#e0f2fe,stroke-width:1px;
+</div>
+
+<h3>Call Details</h3>
+<table class="call-table">
+<tr>
+  <th style="width:5%">#</th>
+  <th style="width:28%">Node</th>
+  <th style="width:10%">Type</th>
+  <th style="width:17%">Caller</th>
+  <th style="width:20%">Callees</th>
+  <th style="width:20%">Description</th>
+</tr>
+<tr>
+  <td>1</td>
+  <td><code>package.json</code><br><small style="color:var(--muted)">package.json</small></td>
+  <td><span class="tag tag-func">Function</span></td>
+  <td>External entry / no inbound edge</td>
+  <td>No direct outbound edge</td>
+  <td>package.json node in package.json.</td>
+</tr>
+<tr>
+  <td>2</td>
+  <td><code>name</code><br><small style="color:var(--muted)">package.json</small></td>
+  <td><span class="tag tag-func">Function</span></td>
+  <td>External entry / no inbound edge</td>
+  <td>No direct outbound edge</td>
+  <td>name node in package.json.</td>
+</tr>
+<tr>
+  <td>3</td>
+  <td><code>private</code><br><small style="color:var(--muted)">package.json</small></td>
+  <td><span class="tag tag-func">Function</span></td>
+  <td>External entry / no inbound edge</td>
+  <td>No direct outbound edge</td>
+  <td>private node in package.json.</td>
+</tr>
+<tr>
+  <td>4</td>
+  <td><code>version</code><br><small style="color:var(--muted)">package.json</small></td>
+  <td><span class="tag tag-func">Function</span></td>
+  <td>External entry / no inbound edge</td>
+  <td>No direct outbound edge</td>
+  <td>version node in package.json.</td>
+</tr>
+<tr>
+  <td>5</td>
+  <td><code>type</code><br><small style="color:var(--muted)">package.json</small></td>
+  <td><span class="tag tag-func">Function</span></td>
+  <td>External entry / no inbound edge</td>
+  <td>No direct outbound edge</td>
+  <td>type node in package.json.</td>
+</tr>
+<tr>
+  <td>6</td>
+  <td><code>engines</code><br><small style="color:var(--muted)">package.json</small></td>
+  <td><span class="tag tag-func">Function</span></td>
+  <td>External entry / no inbound edge</td>
+  <td>No direct outbound edge</td>
+  <td>engines node in package.json.</td>
+</tr>
+<tr>
+  <td>7</td>
+  <td><code>node</code><br><small style="color:var(--muted)">package.json</small></td>
+  <td><span class="tag tag-func">Function</span></td>
+  <td>External entry / no inbound edge</td>
+  <td>No direct outbound edge</td>
+  <td>node node in package.json.</td>
+</tr>
+<tr>
+  <td>8</td>
+  <td><code>scripts</code><br><small style="color:var(--muted)">package.json</small></td>
+  <td><span class="tag tag-func">Function</span></td>
+  <td>External entry / no inbound edge</td>
+  <td>No direct outbound edge</td>
+  <td>scripts node in package.json.</td>
+</tr>
+<tr>
+  <td>9</td>
+  <td><code>dev</code><br><small style="color:var(--muted)">package.json</small></td>
+  <td><span class="tag tag-func">Function</span></td>
+  <td>External entry / no inbound edge</td>
+  <td>No direct outbound edge</td>
+  <td>dev node in package.json.</td>
+</tr>
+<tr>
+  <td>10</td>
+  <td><code>build</code><br><small style="color:var(--muted)">package.json</small></td>
+  <td><span class="tag tag-func">Function</span></td>
+  <td>External entry / no inbound edge</td>
+  <td>No direct outbound edge</td>
+  <td>build node in package.json.</td>
+</tr>
+<tr>
+  <td>11</td>
+  <td><code>preview</code><br><small style="color:var(--muted)">package.json</small></td>
+  <td><span class="tag tag-func">Function</span></td>
+  <td>External entry / no inbound edge</td>
+  <td>No direct outbound edge</td>
+  <td>preview node in package.json.</td>
+</tr>
+<tr>
+  <td>12</td>
+  <td><code>start</code><br><small style="color:var(--muted)">package.json</small></td>
+  <td><span class="tag tag-func">Function</span></td>
+  <td>External entry / no inbound edge</td>
+  <td>No direct outbound edge</td>
+  <td>start node in package.json.</td>
+</tr>
+<tr>
+  <td>13</td>
+  <td><code>dependencies</code><br><small style="color:var(--muted)">package.json</small></td>
+  <td><span class="tag tag-func">Function</span></td>
+  <td>External entry / no inbound edge</td>
+  <td>No direct outbound edge</td>
+  <td>dependencies node in package.json.</td>
+</tr>
+<tr>
+  <td>14</td>
+  <td><code>@supabase/supabase-js</code><br><small style="color:var(--muted)">package.json</small></td>
+  <td><span class="tag tag-func">Function</span></td>
+  <td>External entry / no inbound edge</td>
+  <td><code>@supabase/supabase-js</code><br><small style="color:var(--muted)">package.json</small></td>
+  <td>@supabase/supabase-js node in package.json.</td>
+</tr>
+<tr>
+  <td>15</td>
+  <td><code>@supabase/supabase-js</code><br><small style="color:var(--muted)">package.json</small></td>
+  <td><span class="tag tag-func">Function</span></td>
+  <td><code>@supabase/supabase-js</code><br><small style="color:var(--muted)">package.json</small></td>
+  <td>No direct outbound edge</td>
+  <td>@supabase/supabase-js node in package.json.</td>
+</tr>
+<tr>
+  <td>16</td>
+  <td><code>gsap</code><br><small style="color:var(--muted)">package.json</small></td>
+  <td><span class="tag tag-func">Function</span></td>
+  <td>External entry / no inbound edge</td>
+  <td><code>gsap</code><br><small style="color:var(--muted)">package.json</small></td>
+  <td>gsap node in package.json.</td>
+</tr>
+<tr>
+  <td>17</td>
+  <td><code>gsap</code><br><small style="color:var(--muted)">package.json</small></td>
+  <td><span class="tag tag-func">Function</span></td>
+  <td><code>gsap</code><br><small style="color:var(--muted)">package.json</small></td>
+  <td>No direct outbound edge</td>
+  <td>gsap node in package.json.</td>
+</tr>
+<tr>
+  <td>18</td>
+  <td><code>react</code><br><small style="color:var(--muted)">package.json</small></td>
+  <td><span class="tag tag-func">Function</span></td>
+  <td>External entry / no inbound edge</td>
+  <td><code>react</code><br><small style="color:var(--muted)">package.json</small></td>
+  <td>react node in package.json.</td>
+</tr>
+<tr>
+  <td>19</td>
+  <td><code>react</code><br><small style="color:var(--muted)">package.json</small></td>
+  <td><span class="tag tag-func">Function</span></td>
+  <td><code>react</code><br><small style="color:var(--muted)">package.json</small></td>
+  <td>No direct outbound edge</td>
+  <td>react node in package.json.</td>
+</tr>
+<tr>
+  <td>20</td>
+  <td><code>react-dom</code><br><small style="color:var(--muted)">package.json</small></td>
+  <td><span class="tag tag-func">Function</span></td>
+  <td>External entry / no inbound edge</td>
+  <td><code>react-dom</code><br><small style="color:var(--muted)">package.json</small></td>
+  <td>react-dom node in package.json.</td>
+</tr>
+<tr>
+  <td>21</td>
+  <td><code>react-dom</code><br><small style="color:var(--muted)">package.json</small></td>
+  <td><span class="tag tag-func">Function</span></td>
+  <td><code>react-dom</code><br><small style="color:var(--muted)">package.json</small></td>
+  <td>No direct outbound edge</td>
+  <td>react-dom node in package.json.</td>
+</tr>
+<tr>
+  <td>22</td>
+  <td><code>devDependencies</code><br><small style="color:var(--muted)">package.json</small></td>
+  <td><span class="tag tag-func">Function</span></td>
+  <td>External entry / no inbound edge</td>
+  <td>No direct outbound edge</td>
+  <td>devDependencies node in package.json.</td>
+</tr>
+<tr>
+  <td>23</td>
+  <td><code>@tailwindcss/vite</code><br><small style="color:var(--muted)">package.json</small></td>
+  <td><span class="tag tag-func">Function</span></td>
+  <td>External entry / no inbound edge</td>
+  <td><code>@tailwindcss/vite</code><br><small style="color:var(--muted)">package.json</small></td>
+  <td>@tailwindcss/vite node in package.json.</td>
+</tr>
+<tr>
+  <td>24</td>
+  <td><code>@tailwindcss/vite</code><br><small style="color:var(--muted)">package.json</small></td>
+  <td><span class="tag tag-func">Function</span></td>
+  <td><code>@tailwindcss/vite</code><br><small style="color:var(--muted)">package.json</small></td>
+  <td>No direct outbound edge</td>
+  <td>@tailwindcss/vite node in package.json.</td>
+</tr>
+<tr>
+  <td>25</td>
+  <td><code>@vitejs/plugin-react</code><br><small style="color:var(--muted)">package.json</small></td>
+  <td><span class="tag tag-func">Function</span></td>
+  <td>External entry / no inbound edge</td>
+  <td><code>@vitejs/plugin-react</code><br><small style="color:var(--muted)">package.json</small></td>
+  <td>@vitejs/plugin-react node in package.json.</td>
+</tr>
+<tr>
+  <td>26</td>
+  <td><code>@vitejs/plugin-react</code><br><small style="color:var(--muted)">package.json</small></td>
+  <td><span class="tag tag-func">Function</span></td>
+  <td><code>@vitejs/plugin-react</code><br><small style="color:var(--muted)">package.json</small></td>
+  <td>No direct outbound edge</td>
+  <td>@vitejs/plugin-react node in package.json.</td>
+</tr>
+<tr>
+  <td>27</td>
+  <td><code>tailwindcss</code><br><small style="color:var(--muted)">package.json</small></td>
+  <td><span class="tag tag-func">Function</span></td>
+  <td>External entry / no inbound edge</td>
+  <td><code>tailwindcss</code><br><small style="color:var(--muted)">package.json</small></td>
+  <td>tailwindcss node in package.json.</td>
+</tr>
+<tr>
+  <td>28</td>
+  <td><code>tailwindcss</code><br><small style="color:var(--muted)">package.json</small></td>
+  <td><span class="tag tag-func">Function</span></td>
+  <td><code>tailwindcss</code><br><small style="color:var(--muted)">package.json</small></td>
+  <td>No direct outbound edge</td>
+  <td>tailwindcss node in package.json.</td>
+</tr>
+<tr>
+  <td>29</td>
+  <td><code>vite</code><br><small style="color:var(--muted)">package.json</small></td>
+  <td><span class="tag tag-func">Function</span></td>
+  <td>External entry / no inbound edge</td>
+  <td><code>vite</code><br><small style="color:var(--muted)">package.json</small></td>
+  <td>vite node in package.json.</td>
+</tr>
+<tr>
+  <td>30</td>
+  <td><code>vite</code><br><small style="color:var(--muted)">package.json</small></td>
+  <td><span class="tag tag-func">Function</span></td>
+  <td><code>vite</code><br><small style="color:var(--muted)">package.json</small></td>
+  <td>No direct outbound edge</td>
+  <td>vite node in package.json.</td>
+</tr>
+</table>
+
+<div class="grid">
+  <div class="card">
+    <h4>Key Files</h4>
+    <table style="width:100%;font-size:0.85rem;">
+      <tr><th>File</th><th>Coverage</th></tr>
+      <tr><td><code>package.json</code></td><td>32 nodes</td></tr>
+<tr><td><code>vercel.json</code></td><td>8 nodes</td></tr>
+    </table>
+  </div>
+  <div class="card">
+    <h4>Design Notes</h4>
+    <p>This section comes from graphify community clustering. Relationship summary: contains x29, imports x9. The diagram prioritizes high-confidence calls or usage relationships; the table keeps the broader node inventory.</p>
+  </div>
+</div>
+<hr>
+
+<!-- ====== 3. Outputs & Docs ====== -->
+<h2 id="outputs-docs">3. Outputs &amp; Docs</h2>
+<p>Outputs &amp; Docs groups implementation around pwajs, mainjsx, indexhtml, public, mostly in src/pwa.js, src/main.jsx, index.html. This section covers 7 nodes and 6 internal edges; the diagram shows only representative relationships to stay readable.</p>
+
+<div class="mermaid">
+%%{init: {"theme": "dark", "themeVariables": {"fontSize": "15.0px", "fontFamily": "Segoe UI, system-ui, sans-serif", "primaryColor": "#1e293b", "primaryTextColor": "#e2e8f0", "primaryBorderColor": "#38bdf8", "secondaryColor": "#0f172a", "tertiaryColor": "#334155", "lineColor": "#64748b", "textColor": "#e2e8f0"}, "flowchart": {"htmlLabels": true, "curve": "basis", "nodeSpacing": 48, "rankSpacing": 64, "padding": 14, "diagramPadding": 10, "useMaxWidth": true}}}%%
+flowchart LR
+    %% Section: Outputs &amp; Docs (7 nodes, 6 edges)
+    subgraph outputs_docs_src_pwa_js_b8efe763["src/pwa.js"]
+        src_pwa_8956981d("pwa.js")
+        src_pwa_onofflineready_f5e6ad01("onOfflineReady()<br/><small>src/pwa.js</small>")
+        src_pwa_onregisteredsw_b8616924("onRegisteredSW()<br/><small>src/pwa.js</small>")
+    end
+    index_html_acc39d30("index.html")
+    public_apple_touch_icon_png_78b1f699("Apple Touch Icon<br/><small>public/apple-touch-icon.png</small>")
+    public_favicon_svg_aae8c522("Planora Logo (SVG)<br/><small>public/favicon.svg</small>")
+    src_main_3231ff52("main.jsx")
+    src_main_3231ff52 -->|imports| src_pwa_8956981d
+    class src_pwa_8956981d module;
+    class src_pwa_onofflineready_f5e6ad01 function;
+    class src_pwa_onregisteredsw_b8616924 function;
+    class index_html_acc39d30 function;
+    class public_apple_touch_icon_png_78b1f699 klass;
+    class public_favicon_svg_aae8c522 klass;
+    class src_main_3231ff52 ui;
+    classDef entry fill:#422006,stroke:#fbbf24,color:#fde68a,stroke-width:1px;
+    classDef api fill:#450a0a,stroke:#f87171,color:#fee2e2,stroke-width:1px;
+    classDef async fill:#2e1065,stroke:#a78bfa,color:#ede9fe,stroke-width:1px;
+    classDef klass fill:#064e3b,stroke:#34d399,color:#d1fae5,stroke-width:1px;
+    classDef ui fill:#831843,stroke:#f472b6,color:#fce7f3,stroke-width:1px;
+    classDef module fill:#172554,stroke:#60a5fa,color:#dbeafe,stroke-width:1px;
+    classDef test fill:#3f3f46,stroke:#a1a1aa,color:#f4f4f5,stroke-width:1px;
+    classDef concept fill:#292524,stroke:#a8a29e,color:#fafaf9,stroke-dasharray:4 3;
+    classDef function fill:#0f172a,stroke:#38bdf8,color:#e0f2fe,stroke-width:1px;
+</div>
+
+<h3>Call Details</h3>
+<table class="call-table">
+<tr>
+  <th style="width:5%">#</th>
+  <th style="width:28%">Node</th>
+  <th style="width:10%">Type</th>
+  <th style="width:17%">Caller</th>
+  <th style="width:20%">Callees</th>
+  <th style="width:20%">Description</th>
+</tr>
+<tr>
+  <td>1</td>
+  <td><code>main.jsx</code><br><small style="color:var(--muted)">src/main.jsx</small></td>
+  <td><span class="tag tag-hook">UI</span></td>
+  <td>External entry / no inbound edge</td>
+  <td><code>pwa.js</code><br><small style="color:var(--muted)">src/pwa.js</small></td>
+  <td>main.jsx node in src/main.jsx.</td>
+</tr>
+<tr>
+  <td>2</td>
+  <td><code>pwa.js</code><br><small style="color:var(--muted)">src/pwa.js</small></td>
+  <td><span class="tag tag-class">Module</span></td>
+  <td><code>main.jsx</code><br><small style="color:var(--muted)">src/main.jsx</small></td>
+  <td>No direct outbound edge</td>
+  <td>pwa.js node in src/pwa.js.</td>
+</tr>
+<tr>
+  <td>3</td>
+  <td><code>onOfflineReady()</code><br><small style="color:var(--muted)">src/pwa.js</small></td>
+  <td><span class="tag tag-func">Function</span></td>
+  <td>External entry / no inbound edge</td>
+  <td>No direct outbound edge</td>
+  <td>onOfflineReady() node in src/pwa.js.</td>
+</tr>
+<tr>
+  <td>4</td>
+  <td><code>onRegisteredSW()</code><br><small style="color:var(--muted)">src/pwa.js</small></td>
+  <td><span class="tag tag-func">Function</span></td>
+  <td>External entry / no inbound edge</td>
+  <td>No direct outbound edge</td>
+  <td>onRegisteredSW() node in src/pwa.js.</td>
+</tr>
+<tr>
+  <td>5</td>
+  <td><code>index.html</code><br><small style="color:var(--muted)">index.html</small></td>
+  <td><span class="tag tag-func">Function</span></td>
+  <td>External entry / no inbound edge</td>
+  <td>No direct outbound edge</td>
+  <td>Exports documentation data to a target format.</td>
+</tr>
+<tr>
+  <td>6</td>
+  <td><code>Planora Logo (SVG)</code><br><small style="color:var(--muted)">public/favicon.svg</small></td>
+  <td><span class="tag tag-class">Class</span></td>
+  <td>External entry / no inbound edge</td>
+  <td>No direct outbound edge</td>
+  <td>Planora Logo (SVG) node in public/favicon.svg.</td>
+</tr>
+<tr>
+  <td>7</td>
+  <td><code>Apple Touch Icon</code><br><small style="color:var(--muted)">public/apple-touch-icon.png</small></td>
+  <td><span class="tag tag-class">Class</span></td>
+  <td>External entry / no inbound edge</td>
+  <td>No direct outbound edge</td>
+  <td>Apple Touch Icon node in public/apple-touch-icon.png.</td>
+</tr>
+</table>
+
+<div class="grid">
+  <div class="card">
+    <h4>Key Files</h4>
+    <table style="width:100%;font-size:0.85rem;">
+      <tr><th>File</th><th>Coverage</th></tr>
+      <tr><td><code>src/pwa.js</code></td><td>3 nodes</td></tr>
+<tr><td><code>index.html</code></td><td>1 nodes</td></tr>
+<tr><td><code>public/apple-touch-icon.png</code></td><td>1 nodes</td></tr>
+<tr><td><code>public/favicon.svg</code></td><td>1 nodes</td></tr>
+<tr><td><code>src/main.jsx</code></td><td>1 nodes</td></tr>
+    </table>
+  </div>
+  <div class="card">
+    <h4>Design Notes</h4>
+    <p>This section comes from graphify community clustering. Relationship summary: references x3, contains x2, imports x1. The diagram prioritizes high-confidence calls or usage relationships; the table keeps the broader node inventory.</p>
+  </div>
+</div>
+<hr>
+
+<!-- ====== 4. CLI & Skill Installers ====== -->
+<h2 id="cli-skills">4. CLI &amp; Skill Installers</h2>
+<p>CLI &amp; Skill Installers groups implementation around readmemd, install, run, vercel, mostly in README.md. This section covers 15 nodes and 14 internal edges; the diagram shows only representative relationships to stay readable.</p>
+
+<div class="mermaid">
+%%{init: {"theme": "dark", "themeVariables": {"fontSize": "15.0px", "fontFamily": "Segoe UI, system-ui, sans-serif", "primaryColor": "#1e293b", "primaryTextColor": "#e2e8f0", "primaryBorderColor": "#38bdf8", "secondaryColor": "#0f172a", "tertiaryColor": "#334155", "lineColor": "#64748b", "textColor": "#e2e8f0"}, "flowchart": {"htmlLabels": true, "curve": "basis", "nodeSpacing": 48, "rankSpacing": 64, "padding": 14, "diagramPadding": 10, "useMaxWidth": true}}}%%
+flowchart LR
+    %% Section: CLI &amp; Skill Installers (15 nodes, 14 edges)
+    readme_planora_daily_planner_c38e372d("Planora Daily Planner<br/><small>README.md</small>")
+    readme_deploy_to_vercel_b72cac54("Deploy to Vercel<br/><small>README.md</small>")
+    readme_f78a71af("README.md")
+    readme_features_e6f786b1("Features<br/><small>README.md</small>")
+    readme_install_and_run_6a76c27e("Install and Run<br/><small>README.md</small>")
+    readme_install_in_chrome_as_a_desktop_app_39f7f728("Install in Chrome as a Desktop App<br/><small>README.md</small>")
+    readme_bookmark_and_install_fdb1852a("Bookmark and Install<br/><small>README.md</small>")
+    readme_import_into_vercel_3d1d31ec("Import into Vercel<br/><small>README.md</small>")
+    readme_localstorage_19e0c0a1("LocalStorage<br/><small>README.md</small>")
+    readme_pwa_setup_c3449df3("PWA Setup<br/><small>README.md</small>")
+    readme_production_pwa_build_6b681ece("Production PWA Build<br/><small>README.md</small>")
+    readme_project_structure_2ab0b538("Project Structure<br/><small>README.md</small>")
+    readme_push_to_github_d1de31df("Push to GitHub<br/><small>README.md</small>")
+    readme_redeploy_later_a1f912de("Redeploy Later<br/><small>README.md</small>")
+    readme_run_the_production_version_40816082("Run the Production Version<br/><small>README.md</small>")
+    readme_f78a71af -->|contains| readme_planora_daily_planner_c38e372d
+    readme_planora_daily_planner_c38e372d -->|contains| readme_deploy_to_vercel_b72cac54
+    readme_planora_daily_planner_c38e372d -->|contains| readme_features_e6f786b1
+    readme_planora_daily_planner_c38e372d -->|contains| readme_install_and_run_6a76c27e
+    readme_planora_daily_planner_c38e372d -->|contains| readme_install_in_chrome_as_a_desktop_app_39f7f728
+    readme_planora_daily_planner_c38e372d -->|contains| readme_localstorage_19e0c0a1
+    readme_planora_daily_planner_c38e372d -->|contains| readme_production_pwa_build_6b681ece
+    readme_planora_daily_planner_c38e372d -->|contains| readme_project_structure_2ab0b538
+    readme_planora_daily_planner_c38e372d -->|contains| readme_pwa_setup_c3449df3
+    readme_planora_daily_planner_c38e372d -->|contains| readme_run_the_production_version_40816082
+    readme_deploy_to_vercel_b72cac54 -->|contains| readme_bookmark_and_install_fdb1852a
+    readme_deploy_to_vercel_b72cac54 -->|contains| readme_import_into_vercel_3d1d31ec
+    readme_deploy_to_vercel_b72cac54 -->|contains| readme_push_to_github_d1de31df
+    readme_deploy_to_vercel_b72cac54 -->|contains| readme_redeploy_later_a1f912de
+    class readme_planora_daily_planner_c38e372d concept;
+    class readme_deploy_to_vercel_b72cac54 concept;
+    class readme_f78a71af concept;
+    class readme_features_e6f786b1 concept;
+    class readme_install_and_run_6a76c27e concept;
+    class readme_install_in_chrome_as_a_desktop_app_39f7f728 concept;
+    class readme_bookmark_and_install_fdb1852a concept;
+    class readme_import_into_vercel_3d1d31ec concept;
+    class readme_localstorage_19e0c0a1 concept;
+    class readme_pwa_setup_c3449df3 concept;
+    class readme_production_pwa_build_6b681ece concept;
+    class readme_project_structure_2ab0b538 concept;
+    class readme_push_to_github_d1de31df concept;
+    class readme_redeploy_later_a1f912de concept;
+    class readme_run_the_production_version_40816082 concept;
+    classDef entry fill:#422006,stroke:#fbbf24,color:#fde68a,stroke-width:1px;
+    classDef api fill:#450a0a,stroke:#f87171,color:#fee2e2,stroke-width:1px;
+    classDef async fill:#2e1065,stroke:#a78bfa,color:#ede9fe,stroke-width:1px;
+    classDef klass fill:#064e3b,stroke:#34d399,color:#d1fae5,stroke-width:1px;
+    classDef ui fill:#831843,stroke:#f472b6,color:#fce7f3,stroke-width:1px;
+    classDef module fill:#172554,stroke:#60a5fa,color:#dbeafe,stroke-width:1px;
+    classDef test fill:#3f3f46,stroke:#a1a1aa,color:#f4f4f5,stroke-width:1px;
+    classDef concept fill:#292524,stroke:#a8a29e,color:#fafaf9,stroke-dasharray:4 3;
+    classDef function fill:#0f172a,stroke:#38bdf8,color:#e0f2fe,stroke-width:1px;
+</div>
+
+<h3>Call Details</h3>
+<table class="call-table">
+<tr>
+  <th style="width:5%">#</th>
+  <th style="width:28%">Node</th>
+  <th style="width:10%">Type</th>
+  <th style="width:17%">Caller</th>
+  <th style="width:20%">Callees</th>
+  <th style="width:20%">Description</th>
+</tr>
+<tr>
+  <td>1</td>
+  <td><code>README.md</code><br><small style="color:var(--muted)">README.md</small></td>
+  <td><span class="tag tag-func">Concept</span></td>
+  <td>External entry / no inbound edge</td>
+  <td>No direct outbound edge</td>
+  <td>Documentation node describing README.md.</td>
+</tr>
+<tr>
+  <td>2</td>
+  <td><code>Planora Daily Planner</code><br><small style="color:var(--muted)">README.md</small></td>
+  <td><span class="tag tag-func">Concept</span></td>
+  <td>External entry / no inbound edge</td>
+  <td>No direct outbound edge</td>
+  <td>Documentation node describing Planora Daily Planner.</td>
+</tr>
+<tr>
+  <td>3</td>
+  <td><code>Features</code><br><small style="color:var(--muted)">README.md</small></td>
+  <td><span class="tag tag-func">Concept</span></td>
+  <td>External entry / no inbound edge</td>
+  <td>No direct outbound edge</td>
+  <td>Documentation node describing Features.</td>
+</tr>
+<tr>
+  <td>4</td>
+  <td><code>Project Structure</code><br><small style="color:var(--muted)">README.md</small></td>
+  <td><span class="tag tag-func">Concept</span></td>
+  <td>External entry / no inbound edge</td>
+  <td>No direct outbound edge</td>
+  <td>Documentation node describing Project Structure.</td>
+</tr>
+<tr>
+  <td>5</td>
+  <td><code>Install and Run</code><br><small style="color:var(--muted)">README.md</small></td>
+  <td><span class="tag tag-func">Concept</span></td>
+  <td>External entry / no inbound edge</td>
+  <td>No direct outbound edge</td>
+  <td>Documentation node describing Install and Run.</td>
+</tr>
+<tr>
+  <td>6</td>
+  <td><code>Deploy to Vercel</code><br><small style="color:var(--muted)">README.md</small></td>
+  <td><span class="tag tag-func">Concept</span></td>
+  <td>External entry / no inbound edge</td>
+  <td>No direct outbound edge</td>
+  <td>Documentation node describing Deploy to Vercel.</td>
+</tr>
+<tr>
+  <td>7</td>
+  <td><code>Push to GitHub</code><br><small style="color:var(--muted)">README.md</small></td>
+  <td><span class="tag tag-func">Concept</span></td>
+  <td>External entry / no inbound edge</td>
+  <td>No direct outbound edge</td>
+  <td>Documentation node describing Push to GitHub.</td>
+</tr>
+<tr>
+  <td>8</td>
+  <td><code>Import into Vercel</code><br><small style="color:var(--muted)">README.md</small></td>
+  <td><span class="tag tag-func">Concept</span></td>
+  <td>External entry / no inbound edge</td>
+  <td>No direct outbound edge</td>
+  <td>Documentation node describing Import into Vercel.</td>
+</tr>
+<tr>
+  <td>9</td>
+  <td><code>Redeploy Later</code><br><small style="color:var(--muted)">README.md</small></td>
+  <td><span class="tag tag-func">Concept</span></td>
+  <td>External entry / no inbound edge</td>
+  <td>No direct outbound edge</td>
+  <td>Documentation node describing Redeploy Later.</td>
+</tr>
+<tr>
+  <td>10</td>
+  <td><code>Bookmark and Install</code><br><small style="color:var(--muted)">README.md</small></td>
+  <td><span class="tag tag-func">Concept</span></td>
+  <td>External entry / no inbound edge</td>
+  <td>No direct outbound edge</td>
+  <td>Documentation node describing Bookmark and Install.</td>
+</tr>
+<tr>
+  <td>11</td>
+  <td><code>Production PWA Build</code><br><small style="color:var(--muted)">README.md</small></td>
+  <td><span class="tag tag-func">Concept</span></td>
+  <td>External entry / no inbound edge</td>
+  <td>No direct outbound edge</td>
+  <td>Documentation node describing Production PWA Build.</td>
+</tr>
+<tr>
+  <td>12</td>
+  <td><code>Run the Production Version</code><br><small style="color:var(--muted)">README.md</small></td>
+  <td><span class="tag tag-func">Concept</span></td>
+  <td>External entry / no inbound edge</td>
+  <td>No direct outbound edge</td>
+  <td>Documentation node describing Run the Production Version.</td>
+</tr>
+<tr>
+  <td>13</td>
+  <td><code>Install in Chrome as a Desktop App</code><br><small style="color:var(--muted)">README.md</small></td>
+  <td><span class="tag tag-func">Concept</span></td>
+  <td>External entry / no inbound edge</td>
+  <td>No direct outbound edge</td>
+  <td>Documentation node describing Install in Chrome as a Desktop App.</td>
+</tr>
+<tr>
+  <td>14</td>
+  <td><code>PWA Setup</code><br><small style="color:var(--muted)">README.md</small></td>
+  <td><span class="tag tag-func">Concept</span></td>
+  <td>External entry / no inbound edge</td>
+  <td>No direct outbound edge</td>
+  <td>Documentation node describing PWA Setup.</td>
+</tr>
+<tr>
+  <td>15</td>
+  <td><code>LocalStorage</code><br><small style="color:var(--muted)">README.md</small></td>
+  <td><span class="tag tag-func">Concept</span></td>
+  <td>External entry / no inbound edge</td>
+  <td>No direct outbound edge</td>
+  <td>Documentation node describing LocalStorage.</td>
+</tr>
+</table>
+
+<div class="grid">
+  <div class="card">
+    <h4>Key Files</h4>
+    <table style="width:100%;font-size:0.85rem;">
+      <tr><th>File</th><th>Coverage</th></tr>
+      <tr><td><code>README.md</code></td><td>15 nodes</td></tr>
+    </table>
+  </div>
+  <div class="card">
+    <h4>Design Notes</h4>
+    <p>This section comes from graphify community clustering. Relationship summary: contains x14. The diagram prioritizes high-confidence calls or usage relationships; the table keeps the broader node inventory.</p>
+  </div>
+</div>
+<hr>
+
+<!-- ====== 5. date.js ====== -->
+<h2 id="date-js">5. date.js</h2>
+<p>date.js groups implementation around utils, tasksjs, datejs, app, mostly in src/utils/tasks.js, src/utils/date.js, src/App.jsx. This section covers 29 nodes and 67 internal edges; the diagram shows only representative relationships to stay readable.</p>
+
+<div class="mermaid">
+%%{init: {"theme": "dark", "themeVariables": {"fontSize": "15.0px", "fontFamily": "Segoe UI, system-ui, sans-serif", "primaryColor": "#1e293b", "primaryTextColor": "#e2e8f0", "primaryBorderColor": "#38bdf8", "secondaryColor": "#0f172a", "tertiaryColor": "#334155", "lineColor": "#64748b", "textColor": "#e2e8f0"}, "flowchart": {"htmlLabels": true, "curve": "basis", "nodeSpacing": 48, "rankSpacing": 64, "padding": 14, "diagramPadding": 10, "useMaxWidth": true}}}%%
+flowchart LR
+    %% Section: date.js (29 nodes, 67 edges)
+    subgraph date_js_src_utils_date_js_a4f51a48["src/utils/date.js"]
+        src_utils_date_localdatekey_3fb1ed42("localDateKey()<br/><small>src/utils/date.js</small>")
+        src_utils_date_fromdatekey_7c58700e("fromDateKey()<br/><small>src/utils/date.js</small>")
+        src_utils_date_getplannerdayrange_ee659a52("getPlannerDayRange()<br/><small>src/utils/date.js</small>")
+        src_utils_date_issamemonth_6f9367fb("isSameMonth()<br/><small>src/utils/date.js</small>")
+        src_utils_date_startofweek_a86b8edd("startOfWeek()<br/><small>src/utils/date.js</small>")
+        src_utils_date_getcurrentplannerdatekey_798e3732("getCurrentPlannerDateKey()<br/><small>src/utils/date.js</small>")
+        src_utils_date_nextdatekey_312580af("nextDateKey()<br/><small>src/utils/date.js</small>")
+        src_utils_date_getcalendardays_753df26c("getCalendarDays()<br/><small>src/utils/date.js</small>")
+        src_utils_date_combinedateandtime_c6b2967e("combineDateAndTime()<br/><small>src/utils/date.js</small>")
+        src_utils_date_isdateincurrentweek_b2f9a8fb("isDateInCurrentWeek()<br/><small>src/utils/date.js</small>")
+    end
+    subgraph date_js_src_utils_tasks_js_0a477d79["src/utils/tasks.js"]
+        src_utils_tasks_calculatestats_11e7a6bb("calculateStats()<br/><small>src/utils/tasks.js</small>")
+        src_utils_tasks_getincompletetasks_4ca0ae19("getIncompleteTasks()<br/><small>src/utils/tasks.js</small>")
+        src_utils_tasks_createtask_8e6a9269("createTask()<br/><small>src/utils/tasks.js</small>")
+        src_utils_tasks_getlastsevendays_4afd23a1("getLastSevenDays()<br/><small>src/utils/tasks.js</small>")
+        src_utils_tasks_isoverdue_91906fd8("isOverdue()<br/><small>src/utils/tasks.js</small>")
+        src_utils_tasks_removestaleincompletetasks_7aa0c1d8("removeStaleIncompleteTasks()<br/><small>src/utils/tasks.js</small>")
+        src_utils_tasks_windowenddate_747c0457("windowEndDate()<br/><small>src/utils/tasks.js</small>")
+    end
+    src_app_app_f316b20d("App()<br/><small>src/App.jsx</small>")
+    src_app_app_f316b20d -->|calls| src_utils_date_fromdatekey_7c58700e
+    src_app_app_f316b20d -->|calls| src_utils_date_getcurrentplannerdatekey_798e3732
+    src_app_app_f316b20d -->|calls| src_utils_date_localdatekey_3fb1ed42
+    src_app_app_f316b20d -->|calls| src_utils_date_nextdatekey_312580af
+    src_app_app_f316b20d -->|calls| src_utils_tasks_calculatestats_11e7a6bb
+    src_app_app_f316b20d -->|calls| src_utils_tasks_getincompletetasks_4ca0ae19
+    src_utils_date_localdatekey_3fb1ed42 -->|calls| src_utils_date_getcalendardays_753df26c
+    src_utils_date_localdatekey_3fb1ed42 -->|calls| src_utils_date_getcurrentplannerdatekey_798e3732
+    src_utils_date_localdatekey_3fb1ed42 -->|calls| src_utils_date_nextdatekey_312580af
+    src_utils_date_localdatekey_3fb1ed42 -->|calls| src_utils_tasks_calculatestats_11e7a6bb
+    src_utils_date_localdatekey_3fb1ed42 -->|calls| src_utils_tasks_createtask_8e6a9269
+    src_utils_date_localdatekey_3fb1ed42 -->|calls| src_utils_tasks_getlastsevendays_4afd23a1
+    src_utils_date_localdatekey_3fb1ed42 -->|calls| src_utils_tasks_isoverdue_91906fd8
+    src_utils_date_localdatekey_3fb1ed42 -->|calls| src_utils_tasks_removestaleincompletetasks_7aa0c1d8
+    src_utils_date_fromdatekey_7c58700e -->|calls| src_utils_date_combinedateandtime_c6b2967e
+    src_utils_date_fromdatekey_7c58700e -->|calls| src_utils_date_isdateincurrentweek_b2f9a8fb
+    src_utils_date_fromdatekey_7c58700e -->|calls| src_utils_date_issamemonth_6f9367fb
+    src_utils_date_fromdatekey_7c58700e -->|calls| src_utils_date_nextdatekey_312580af
+    src_utils_date_fromdatekey_7c58700e -->|calls| src_utils_tasks_isoverdue_91906fd8
+    src_utils_date_fromdatekey_7c58700e -->|calls| src_utils_tasks_removestaleincompletetasks_7aa0c1d8
+    src_utils_date_fromdatekey_7c58700e -->|calls| src_utils_tasks_windowenddate_747c0457
+    src_utils_date_getplannerdayrange_ee659a52 -->|calls| src_utils_date_getcurrentplannerdatekey_798e3732
+    src_utils_date_getplannerdayrange_ee659a52 -->|calls| src_utils_date_combinedateandtime_c6b2967e
+    src_utils_date_getplannerdayrange_ee659a52 -->|calls| src_utils_tasks_calculatestats_11e7a6bb
+    %% Omitted for readability: 11 nodes, 7 edges
+    class src_utils_date_localdatekey_3fb1ed42 function;
+    class src_utils_date_fromdatekey_7c58700e function;
+    class src_utils_date_getplannerdayrange_ee659a52 function;
+    class src_utils_date_issamemonth_6f9367fb function;
+    class src_utils_date_startofweek_a86b8edd function;
+    class src_utils_date_getcurrentplannerdatekey_798e3732 function;
+    class src_utils_date_nextdatekey_312580af function;
+    class src_utils_date_getcalendardays_753df26c function;
+    class src_utils_date_combinedateandtime_c6b2967e function;
+    class src_utils_date_isdateincurrentweek_b2f9a8fb function;
+    class src_utils_tasks_calculatestats_11e7a6bb function;
+    class src_utils_tasks_getincompletetasks_4ca0ae19 function;
+    class src_utils_tasks_createtask_8e6a9269 function;
+    class src_utils_tasks_getlastsevendays_4afd23a1 function;
+    class src_utils_tasks_isoverdue_91906fd8 function;
+    class src_utils_tasks_removestaleincompletetasks_7aa0c1d8 function;
+    class src_utils_tasks_windowenddate_747c0457 function;
+    class src_app_app_f316b20d ui;
+    classDef entry fill:#422006,stroke:#fbbf24,color:#fde68a,stroke-width:1px;
+    classDef api fill:#450a0a,stroke:#f87171,color:#fee2e2,stroke-width:1px;
+    classDef async fill:#2e1065,stroke:#a78bfa,color:#ede9fe,stroke-width:1px;
+    classDef klass fill:#064e3b,stroke:#34d399,color:#d1fae5,stroke-width:1px;
+    classDef ui fill:#831843,stroke:#f472b6,color:#fce7f3,stroke-width:1px;
+    classDef module fill:#172554,stroke:#60a5fa,color:#dbeafe,stroke-width:1px;
+    classDef test fill:#3f3f46,stroke:#a1a1aa,color:#f4f4f5,stroke-width:1px;
+    classDef concept fill:#292524,stroke:#a8a29e,color:#fafaf9,stroke-dasharray:4 3;
+    classDef function fill:#0f172a,stroke:#38bdf8,color:#e0f2fe,stroke-width:1px;
+</div>
+
+<h3>Call Details</h3>
+<table class="call-table">
+<tr>
+  <th style="width:5%">#</th>
+  <th style="width:28%">Node</th>
+  <th style="width:10%">Type</th>
+  <th style="width:17%">Caller</th>
+  <th style="width:20%">Callees</th>
+  <th style="width:20%">Description</th>
+</tr>
+<tr>
+  <td>1</td>
+  <td><code>App()</code><br><small style="color:var(--muted)">src/App.jsx</small></td>
+  <td><span class="tag tag-hook">UI</span></td>
+  <td>External entry / no inbound edge</td>
+  <td><code>calculateStats()</code><br><small style="color:var(--muted)">src/utils/tasks.js</small><br><code>fromDateKey()</code><br><small style="color:var(--muted)">src/utils/date.js</small><br><code>getCurrentPlannerDateKey()</code><br><small style="color:var(--muted)">src/utils/date.js</small><br>+3 more</td>
+  <td>App() node in src/App.jsx.</td>
+</tr>
+<tr>
+  <td>2</td>
+  <td><code>localDateKey()</code><br><small style="color:var(--muted)">src/utils/date.js</small></td>
+  <td><span class="tag tag-func">Function</span></td>
+  <td><code>App()</code><br><small style="color:var(--muted)">src/App.jsx</small></td>
+  <td><code>calculateStats()</code><br><small style="color:var(--muted)">src/utils/tasks.js</small><br><code>createTask()</code><br><small style="color:var(--muted)">src/utils/tasks.js</small><br><code>getCalendarDays()</code><br><small style="color:var(--muted)">src/utils/date.js</small><br>+6 more</td>
+  <td>localDateKey() node in src/utils/date.js.</td>
+</tr>
+<tr>
+  <td>3</td>
+  <td><code>fromDateKey()</code><br><small style="color:var(--muted)">src/utils/date.js</small></td>
+  <td><span class="tag tag-func">Function</span></td>
+  <td><code>App()</code><br><small style="color:var(--muted)">src/App.jsx</small></td>
+  <td><code>combineDateAndTime()</code><br><small style="color:var(--muted)">src/utils/date.js</small><br><code>isDateInCurrentWeek()</code><br><small style="color:var(--muted)">src/utils/date.js</small><br><code>isOverdue()</code><br><small style="color:var(--muted)">src/utils/tasks.js</small><br>+5 more</td>
+  <td>fromDateKey() node in src/utils/date.js.</td>
+</tr>
+<tr>
+  <td>4</td>
+  <td><code>nextDateKey()</code><br><small style="color:var(--muted)">src/utils/date.js</small></td>
+  <td><span class="tag tag-func">Function</span></td>
+  <td><code>App()</code><br><small style="color:var(--muted)">src/App.jsx</small><br><code>fromDateKey()</code><br><small style="color:var(--muted)">src/utils/date.js</small><br><code>localDateKey()</code><br><small style="color:var(--muted)">src/utils/date.js</small></td>
+  <td>No direct outbound edge</td>
+  <td>nextDateKey() node in src/utils/date.js.</td>
+</tr>
+<tr>
+  <td>5</td>
+  <td><code>getPlannerDayRange()</code><br><small style="color:var(--muted)">src/utils/date.js</small></td>
+  <td><span class="tag tag-func">Function</span></td>
+  <td>External entry / no inbound edge</td>
+  <td><code>calculateStats()</code><br><small style="color:var(--muted)">src/utils/tasks.js</small><br><code>combineDateAndTime()</code><br><small style="color:var(--muted)">src/utils/date.js</small><br><code>getCurrentPlannerDateKey()</code><br><small style="color:var(--muted)">src/utils/date.js</small><br>+2 more</td>
+  <td>getPlannerDayRange() node in src/utils/date.js.</td>
+</tr>
+<tr>
+  <td>6</td>
+  <td><code>getCurrentPlannerDateKey()</code><br><small style="color:var(--muted)">src/utils/date.js</small></td>
+  <td><span class="tag tag-func">Function</span></td>
+  <td><code>App()</code><br><small style="color:var(--muted)">src/App.jsx</small><br><code>getPlannerDayRange()</code><br><small style="color:var(--muted)">src/utils/date.js</small><br><code>localDateKey()</code><br><small style="color:var(--muted)">src/utils/date.js</small></td>
+  <td><code>completionDateKey()</code><br><small style="color:var(--muted)">src/utils/tasks.js</small><br><code>removeStaleIncompleteTasks()</code><br><small style="color:var(--muted)">src/utils/tasks.js</small><br><code>tasks.js</code><br><small style="color:var(--muted)">src/utils/tasks.js</small></td>
+  <td>getCurrentPlannerDateKey() node in src/utils/date.js.</td>
+</tr>
+<tr>
+  <td>7</td>
+  <td><code>startOfWeek()</code><br><small style="color:var(--muted)">src/utils/date.js</small></td>
+  <td><span class="tag tag-func">Function</span></td>
+  <td>External entry / no inbound edge</td>
+  <td><code>getCalendarDays()</code><br><small style="color:var(--muted)">src/utils/date.js</small><br><code>isDateInCurrentWeek()</code><br><small style="color:var(--muted)">src/utils/date.js</small></td>
+  <td>startOfWeek() node in src/utils/date.js.</td>
+</tr>
+<tr>
+  <td>8</td>
+  <td><code>isDateInCurrentWeek()</code><br><small style="color:var(--muted)">src/utils/date.js</small></td>
+  <td><span class="tag tag-func">Function</span></td>
+  <td><code>fromDateKey()</code><br><small style="color:var(--muted)">src/utils/date.js</small><br><code>startOfWeek()</code><br><small style="color:var(--muted)">src/utils/date.js</small></td>
+  <td><code>calculateStats()</code><br><small style="color:var(--muted)">src/utils/tasks.js</small><br><code>tasks.js</code><br><small style="color:var(--muted)">src/utils/tasks.js</small></td>
+  <td>isDateInCurrentWeek() node in src/utils/date.js.</td>
+</tr>
+<tr>
+  <td>9</td>
+  <td><code>isSameMonth()</code><br><small style="color:var(--muted)">src/utils/date.js</small></td>
+  <td><span class="tag tag-func">Function</span></td>
+  <td><code>fromDateKey()</code><br><small style="color:var(--muted)">src/utils/date.js</small></td>
+  <td><code>calculateStats()</code><br><small style="color:var(--muted)">src/utils/tasks.js</small><br><code>getMonthlyProgress()</code><br><small style="color:var(--muted)">src/utils/tasks.js</small><br><code>tasks.js</code><br><small style="color:var(--muted)">src/utils/tasks.js</small></td>
+  <td>isSameMonth() node in src/utils/date.js.</td>
+</tr>
+<tr>
+  <td>10</td>
+  <td><code>getCalendarDays()</code><br><small style="color:var(--muted)">src/utils/date.js</small></td>
+  <td><span class="tag tag-func">Function</span></td>
+  <td><code>localDateKey()</code><br><small style="color:var(--muted)">src/utils/date.js</small><br><code>startOfWeek()</code><br><small style="color:var(--muted)">src/utils/date.js</small></td>
+  <td>No direct outbound edge</td>
+  <td>getCalendarDays() node in src/utils/date.js.</td>
+</tr>
+<tr>
+  <td>11</td>
+  <td><code>combineDateAndTime()</code><br><small style="color:var(--muted)">src/utils/date.js</small></td>
+  <td><span class="tag tag-func">Function</span></td>
+  <td><code>fromDateKey()</code><br><small style="color:var(--muted)">src/utils/date.js</small><br><code>getPlannerDayRange()</code><br><small style="color:var(--muted)">src/utils/date.js</small></td>
+  <td>No direct outbound edge</td>
+  <td>combineDateAndTime() node in src/utils/date.js.</td>
+</tr>
+<tr>
+  <td>12</td>
+  <td><code>tasks.js</code><br><small style="color:var(--muted)">src/utils/tasks.js</small></td>
+  <td><span class="tag tag-class">Module</span></td>
+  <td><code>fromDateKey()</code><br><small style="color:var(--muted)">src/utils/date.js</small><br><code>getCurrentPlannerDateKey()</code><br><small style="color:var(--muted)">src/utils/date.js</small><br><code>getPlannerDayRange()</code><br><small style="color:var(--muted)">src/utils/date.js</small><br>+3 more</td>
+  <td>No direct outbound edge</td>
+  <td>tasks.js node in src/utils/tasks.js.</td>
+</tr>
+<tr>
+  <td>13</td>
+  <td><code>PRIORITIES</code><br><small style="color:var(--muted)">src/utils/tasks.js</small></td>
+  <td><span class="tag tag-class">Class</span></td>
+  <td>External entry / no inbound edge</td>
+  <td>No direct outbound edge</td>
+  <td>PRIORITIES node in src/utils/tasks.js.</td>
+</tr>
+<tr>
+  <td>14</td>
+  <td><code>STATUSES</code><br><small style="color:var(--muted)">src/utils/tasks.js</small></td>
+  <td><span class="tag tag-class">Class</span></td>
+  <td>External entry / no inbound edge</td>
+  <td>No direct outbound edge</td>
+  <td>STATUSES node in src/utils/tasks.js.</td>
+</tr>
+<tr>
+  <td>15</td>
+  <td><code>normalizeWorkWindows()</code><br><small style="color:var(--muted)">src/utils/tasks.js</small></td>
+  <td><span class="tag tag-func">Function</span></td>
+  <td>External entry / no inbound edge</td>
+  <td><code>createTask()</code><br><small style="color:var(--muted)">src/utils/tasks.js</small><br><code>refreshExpiredTaskWindows()</code><br><small style="color:var(--muted)">src/utils/tasks.js</small></td>
+  <td>normalizeWorkWindows() node in src/utils/tasks.js.</td>
+</tr>
+<tr>
+  <td>16</td>
+  <td><code>windowEndDate()</code><br><small style="color:var(--muted)">src/utils/tasks.js</small></td>
+  <td><span class="tag tag-func">Function</span></td>
+  <td><code>fromDateKey()</code><br><small style="color:var(--muted)">src/utils/date.js</small></td>
+  <td><code>markExpiredWindows()</code><br><small style="color:var(--muted)">src/utils/tasks.js</small></td>
+  <td>windowEndDate() node in src/utils/tasks.js.</td>
+</tr>
+<tr>
+  <td>17</td>
+  <td><code>markExpiredWindows()</code><br><small style="color:var(--muted)">src/utils/tasks.js</small></td>
+  <td><span class="tag tag-func">Function</span></td>
+  <td><code>windowEndDate()</code><br><small style="color:var(--muted)">src/utils/tasks.js</small></td>
+  <td><code>createTask()</code><br><small style="color:var(--muted)">src/utils/tasks.js</small><br><code>refreshExpiredTaskWindows()</code><br><small style="color:var(--muted)">src/utils/tasks.js</small></td>
+  <td>markExpiredWindows() node in src/utils/tasks.js.</td>
+</tr>
+<tr>
+  <td>18</td>
+  <td><code>statusFromWindows()</code><br><small style="color:var(--muted)">src/utils/tasks.js</small></td>
+  <td><span class="tag tag-func">Function</span></td>
+  <td>External entry / no inbound edge</td>
+  <td><code>createTask()</code><br><small style="color:var(--muted)">src/utils/tasks.js</small></td>
+  <td>statusFromWindows() node in src/utils/tasks.js.</td>
+</tr>
+<tr>
+  <td>19</td>
+  <td><code>createTask()</code><br><small style="color:var(--muted)">src/utils/tasks.js</small></td>
+  <td><span class="tag tag-func">Function</span></td>
+  <td><code>localDateKey()</code><br><small style="color:var(--muted)">src/utils/date.js</small><br><code>markExpiredWindows()</code><br><small style="color:var(--muted)">src/utils/tasks.js</small><br><code>normalizeWorkWindows()</code><br><small style="color:var(--muted)">src/utils/tasks.js</small><br>+1 more</td>
+  <td><code>refreshExpiredTaskWindows()</code><br><small style="color:var(--muted)">src/utils/tasks.js</small><br><code>updateTaskValues()</code><br><small style="color:var(--muted)">src/utils/tasks.js</small></td>
+  <td>createTask() node in src/utils/tasks.js.</td>
+</tr>
+<tr>
+  <td>20</td>
+  <td><code>updateTaskValues()</code><br><small style="color:var(--muted)">src/utils/tasks.js</small></td>
+  <td><span class="tag tag-func">Function</span></td>
+  <td><code>createTask()</code><br><small style="color:var(--muted)">src/utils/tasks.js</small></td>
+  <td>No direct outbound edge</td>
+  <td>updateTaskValues() node in src/utils/tasks.js.</td>
+</tr>
+<tr>
+  <td>21</td>
+  <td><code>refreshExpiredTaskWindows()</code><br><small style="color:var(--muted)">src/utils/tasks.js</small></td>
+  <td><span class="tag tag-func">Function</span></td>
+  <td><code>createTask()</code><br><small style="color:var(--muted)">src/utils/tasks.js</small><br><code>markExpiredWindows()</code><br><small style="color:var(--muted)">src/utils/tasks.js</small><br><code>normalizeWorkWindows()</code><br><small style="color:var(--muted)">src/utils/tasks.js</small></td>
+  <td>No direct outbound edge</td>
+  <td>refreshExpiredTaskWindows() node in src/utils/tasks.js.</td>
+</tr>
+<tr>
+  <td>22</td>
+  <td><code>removeStaleIncompleteTasks()</code><br><small style="color:var(--muted)">src/utils/tasks.js</small></td>
+  <td><span class="tag tag-func">Function</span></td>
+  <td><code>fromDateKey()</code><br><small style="color:var(--muted)">src/utils/date.js</small><br><code>getCurrentPlannerDateKey()</code><br><small style="color:var(--muted)">src/utils/date.js</small><br><code>localDateKey()</code><br><small style="color:var(--muted)">src/utils/date.js</small></td>
+  <td>No direct outbound edge</td>
+  <td>removeStaleIncompleteTasks() node in src/utils/tasks.js.</td>
+</tr>
+<tr>
+  <td>23</td>
+  <td><code>sortTasks()</code><br><small style="color:var(--muted)">src/utils/tasks.js</small></td>
+  <td><span class="tag tag-func">Function</span></td>
+  <td>External entry / no inbound edge</td>
+  <td>No direct outbound edge</td>
+  <td>sortTasks() node in src/utils/tasks.js.</td>
+</tr>
+<tr>
+  <td>24</td>
+  <td><code>completionDateKey()</code><br><small style="color:var(--muted)">src/utils/tasks.js</small></td>
+  <td><span class="tag tag-func">Function</span></td>
+  <td><code>getCurrentPlannerDateKey()</code><br><small style="color:var(--muted)">src/utils/date.js</small></td>
+  <td><code>calculateStats()</code><br><small style="color:var(--muted)">src/utils/tasks.js</small><br><code>getLastSevenDays()</code><br><small style="color:var(--muted)">src/utils/tasks.js</small></td>
+  <td>completionDateKey() node in src/utils/tasks.js.</td>
+</tr>
+<tr>
+  <td>25</td>
+  <td><code>getIncompleteTasks()</code><br><small style="color:var(--muted)">src/utils/tasks.js</small></td>
+  <td><span class="tag tag-func">Function</span></td>
+  <td><code>App()</code><br><small style="color:var(--muted)">src/App.jsx</small><br><code>getPlannerDayRange()</code><br><small style="color:var(--muted)">src/utils/date.js</small></td>
+  <td><code>calculateStats()</code><br><small style="color:var(--muted)">src/utils/tasks.js</small></td>
+  <td>getIncompleteTasks() node in src/utils/tasks.js.</td>
+</tr>
+<tr>
+  <td>26</td>
+  <td><code>calculateStats()</code><br><small style="color:var(--muted)">src/utils/tasks.js</small></td>
+  <td><span class="tag tag-func">Function</span></td>
+  <td><code>App()</code><br><small style="color:var(--muted)">src/App.jsx</small><br><code>completionDateKey()</code><br><small style="color:var(--muted)">src/utils/tasks.js</small><br><code>getIncompleteTasks()</code><br><small style="color:var(--muted)">src/utils/tasks.js</small><br>+4 more</td>
+  <td>No direct outbound edge</td>
+  <td>Verifies imports, entry points, or version behavior.</td>
+</tr>
+<tr>
+  <td>27</td>
+  <td><code>getLastSevenDays()</code><br><small style="color:var(--muted)">src/utils/tasks.js</small></td>
+  <td><span class="tag tag-func">Function</span></td>
+  <td><code>completionDateKey()</code><br><small style="color:var(--muted)">src/utils/tasks.js</small><br><code>localDateKey()</code><br><small style="color:var(--muted)">src/utils/date.js</small></td>
+  <td>No direct outbound edge</td>
+  <td>getLastSevenDays() node in src/utils/tasks.js.</td>
+</tr>
+<tr>
+  <td>28</td>
+  <td><code>getMonthlyProgress()</code><br><small style="color:var(--muted)">src/utils/tasks.js</small></td>
+  <td><span class="tag tag-func">Function</span></td>
+  <td><code>isSameMonth()</code><br><small style="color:var(--muted)">src/utils/date.js</small></td>
+  <td>No direct outbound edge</td>
+  <td>getMonthlyProgress() node in src/utils/tasks.js.</td>
+</tr>
+<tr>
+  <td>29</td>
+  <td><code>isOverdue()</code><br><small style="color:var(--muted)">src/utils/tasks.js</small></td>
+  <td><span class="tag tag-func">Function</span></td>
+  <td><code>fromDateKey()</code><br><small style="color:var(--muted)">src/utils/date.js</small><br><code>localDateKey()</code><br><small style="color:var(--muted)">src/utils/date.js</small></td>
+  <td>No direct outbound edge</td>
+  <td>isOverdue() node in src/utils/tasks.js.</td>
+</tr>
+</table>
+
+<div class="grid">
+  <div class="card">
+    <h4>Key Files</h4>
+    <table style="width:100%;font-size:0.85rem;">
+      <tr><th>File</th><th>Coverage</th></tr>
+      <tr><td><code>src/utils/tasks.js</code></td><td>18 nodes</td></tr>
+<tr><td><code>src/utils/date.js</code></td><td>10 nodes</td></tr>
+<tr><td><code>src/App.jsx</code></td><td>1 nodes</td></tr>
+    </table>
+  </div>
+  <div class="card">
+    <h4>Design Notes</h4>
+    <p>This section comes from graphify community clustering. Relationship summary: calls x43, contains x17, imports x6, references x1. The diagram prioritizes high-confidence calls or usage relationships; the table keeps the broader node inventory.</p>
+  </div>
+</div>
+<hr>
+
+<!-- ====== 6. TaskModal.jsx ====== -->
+<h2 id="taskmodal-jsx">6. TaskModal.jsx</h2>
+<p>TaskModal.jsx groups implementation around utils, datejs, components, taskmodaljsx, mostly in src/utils/date.js, src/components/TaskModal.jsx, src/utils/tasks.js. This section covers 28 nodes and 79 internal edges; the diagram shows only representative relationships to stay readable.</p>
+
+<div class="mermaid">
+%%{init: {"theme": "dark", "themeVariables": {"fontSize": "15.0px", "fontFamily": "Segoe UI, system-ui, sans-serif", "primaryColor": "#1e293b", "primaryTextColor": "#e2e8f0", "primaryBorderColor": "#38bdf8", "secondaryColor": "#0f172a", "tertiaryColor": "#334155", "lineColor": "#64748b", "textColor": "#e2e8f0"}, "flowchart": {"htmlLabels": true, "curve": "basis", "nodeSpacing": 48, "rankSpacing": 64, "padding": 14, "diagramPadding": 10, "useMaxWidth": true}}}%%
+flowchart LR
+    %% Section: TaskModal.jsx (28 nodes, 79 edges)
+    subgraph taskmodal_jsx_src_components_TaskModal_jsx_9e9fde7a["src/components/TaskModal.jsx"]
+        src_components_taskmodal_0c29539b("TaskModal.jsx")
+        src_components_taskmodal_taskmodal_a658ffbe("TaskModal()<br/><small>src/components/TaskModal.jsx</small>")
+        src_components_taskmodal_emptywindow_9e34d136("emptyWindow()<br/><small>src/components/TaskModal.jsx</small>")
+        src_components_taskmodal_emptyform_23f4d9ef("emptyForm()<br/><small>src/components/TaskModal.jsx</small>")
+        src_components_taskmodal_formfromtask_a5d65579("formFromTask()<br/><small>src/components/TaskModal.jsx</small>")
+        src_components_taskmodal_windowstartdate_b8672ea2("windowStartDate()<br/><small>src/components/TaskModal.jsx</small>")
+    end
+    subgraph taskmodal_jsx_src_utils_date_js_e5a0c849["src/utils/date.js"]
+        src_utils_date_formatduration_7cb32183("formatDuration()<br/><small>src/utils/date.js</small>")
+        src_utils_date_taskdurationminutes_624cdd2a("taskDurationMinutes()<br/><small>src/utils/date.js</small>")
+        src_utils_date_totalscheduledminutes_aa0f2964("totalScheduledMinutes()<br/><small>src/utils/date.js</small>")
+        src_utils_date_formattimerange_7b5aafb0("formatTimeRange()<br/><small>src/utils/date.js</small>")
+        src_utils_date_totalworkwindowminutes_f06b862e("totalWorkWindowMinutes()<br/><small>src/utils/date.js</small>")
+        src_utils_date_workwindowdurationminutes_a7b44072("workWindowDurationMinutes()<br/><small>src/utils/date.js</small>")
+    end
+    subgraph taskmodal_jsx_src_components_DailyTimePanel_jsx_dc6252a0["src/components/DailyTimePanel.jsx"]
+        src_components_dailytimepanel_67f0b175("DailyTimePanel.jsx")
+        src_components_dailytimepanel_dailytimepanel_9a92f3fa("DailyTimePanel()<br/><small>src/components/DailyTimePanel.jsx</small>")
+    end
+    subgraph taskmodal_jsx_src_components_TaskCard_jsx_64629302["src/components/TaskCard.jsx"]
+        src_components_taskcard_45b1ffb2("TaskCard.jsx")
+        src_components_taskcard_taskcard_8529a4c9("TaskCard()<br/><small>src/components/TaskCard.jsx</small>")
+    end
+    subgraph taskmodal_jsx_src_utils_tasks_js_d69be3cc["src/utils/tasks.js"]
+        src_utils_tasks_workwindowprogress_4cbcb8fc("workWindowProgress()<br/><small>src/utils/tasks.js</small>")
+        src_utils_tasks_workwindowworkedminutes_4df1c3ca("workWindowWorkedMinutes()<br/><small>src/utils/tasks.js</small>")
+    end
+    src_components_dailytimepanel_dailytimepanel_9a92f3fa -->|calls| src_utils_date_formatduration_7cb32183
+    src_components_dailytimepanel_dailytimepanel_9a92f3fa -->|calls| src_utils_date_taskdurationminutes_624cdd2a
+    src_components_dailytimepanel_dailytimepanel_9a92f3fa -->|calls| src_utils_date_totalscheduledminutes_aa0f2964
+    src_components_taskcard_taskcard_8529a4c9 -->|calls| src_utils_date_formatduration_7cb32183
+    src_components_taskcard_taskcard_8529a4c9 -->|calls| src_utils_date_formattimerange_7b5aafb0
+    src_components_taskcard_taskcard_8529a4c9 -->|calls| src_utils_date_taskdurationminutes_624cdd2a
+    src_components_taskcard_taskcard_8529a4c9 -->|calls| src_utils_date_totalworkwindowminutes_f06b862e
+    src_components_taskcard_taskcard_8529a4c9 -->|calls| src_utils_date_workwindowdurationminutes_a7b44072
+    src_components_taskcard_taskcard_8529a4c9 -->|calls| src_utils_tasks_workwindowprogress_4cbcb8fc
+    src_components_taskcard_taskcard_8529a4c9 -->|calls| src_utils_tasks_workwindowworkedminutes_4df1c3ca
+    src_components_taskmodal_emptywindow_9e34d136 -->|calls| src_components_taskmodal_emptyform_23f4d9ef
+    src_components_taskmodal_emptywindow_9e34d136 -->|calls| src_components_taskmodal_formfromtask_a5d65579
+    src_components_taskmodal_emptyform_23f4d9ef -->|calls| src_components_taskmodal_formfromtask_a5d65579
+    src_components_taskmodal_emptyform_23f4d9ef -->|calls| src_components_taskmodal_taskmodal_a658ffbe
+    src_components_taskmodal_formfromtask_a5d65579 -->|calls| src_utils_tasks_workwindowworkedminutes_4df1c3ca
+    src_components_taskmodal_formfromtask_a5d65579 -->|calls| src_components_taskmodal_taskmodal_a658ffbe
+    src_components_taskmodal_taskmodal_a658ffbe -->|calls| src_utils_date_formatduration_7cb32183
+    src_components_taskmodal_taskmodal_a658ffbe -->|calls| src_utils_date_totalworkwindowminutes_f06b862e
+    src_components_taskmodal_taskmodal_a658ffbe -->|calls| src_utils_date_workwindowdurationminutes_a7b44072
+    src_components_taskmodal_taskmodal_a658ffbe -->|calls| src_utils_tasks_workwindowprogress_4cbcb8fc
+    src_components_taskmodal_taskmodal_a658ffbe -->|calls| src_utils_tasks_workwindowworkedminutes_4df1c3ca
+    src_utils_date_taskdurationminutes_624cdd2a -->|calls| src_utils_date_workwindowdurationminutes_a7b44072
+    src_utils_date_taskdurationminutes_624cdd2a -->|calls| src_utils_date_totalscheduledminutes_aa0f2964
+    src_utils_date_workwindowdurationminutes_a7b44072 -->|calls| src_utils_date_totalworkwindowminutes_f06b862e
+    %% Omitted for readability: 10 nodes, 18 edges
+    class src_components_taskmodal_0c29539b ui;
+    class src_components_taskmodal_taskmodal_a658ffbe ui;
+    class src_components_taskmodal_emptywindow_9e34d136 ui;
+    class src_components_taskmodal_emptyform_23f4d9ef ui;
+    class src_components_taskmodal_formfromtask_a5d65579 ui;
+    class src_components_taskmodal_windowstartdate_b8672ea2 ui;
+    class src_utils_date_formatduration_7cb32183 function;
+    class src_utils_date_taskdurationminutes_624cdd2a function;
+    class src_utils_date_totalscheduledminutes_aa0f2964 function;
+    class src_utils_date_formattimerange_7b5aafb0 function;
+    class src_utils_date_totalworkwindowminutes_f06b862e function;
+    class src_utils_date_workwindowdurationminutes_a7b44072 function;
+    class src_components_dailytimepanel_67f0b175 ui;
+    class src_components_dailytimepanel_dailytimepanel_9a92f3fa ui;
+    class src_components_taskcard_45b1ffb2 ui;
+    class src_components_taskcard_taskcard_8529a4c9 ui;
+    class src_utils_tasks_workwindowprogress_4cbcb8fc function;
+    class src_utils_tasks_workwindowworkedminutes_4df1c3ca function;
+    classDef entry fill:#422006,stroke:#fbbf24,color:#fde68a,stroke-width:1px;
+    classDef api fill:#450a0a,stroke:#f87171,color:#fee2e2,stroke-width:1px;
+    classDef async fill:#2e1065,stroke:#a78bfa,color:#ede9fe,stroke-width:1px;
+    classDef klass fill:#064e3b,stroke:#34d399,color:#d1fae5,stroke-width:1px;
+    classDef ui fill:#831843,stroke:#f472b6,color:#fce7f3,stroke-width:1px;
+    classDef module fill:#172554,stroke:#60a5fa,color:#dbeafe,stroke-width:1px;
+    classDef test fill:#3f3f46,stroke:#a1a1aa,color:#f4f4f5,stroke-width:1px;
+    classDef concept fill:#292524,stroke:#a8a29e,color:#fafaf9,stroke-dasharray:4 3;
+    classDef function fill:#0f172a,stroke:#38bdf8,color:#e0f2fe,stroke-width:1px;
+</div>
+
+<h3>Call Details</h3>
+<table class="call-table">
+<tr>
+  <th style="width:5%">#</th>
+  <th style="width:28%">Node</th>
+  <th style="width:10%">Type</th>
+  <th style="width:17%">Caller</th>
+  <th style="width:20%">Callees</th>
+  <th style="width:20%">Description</th>
+</tr>
+<tr>
+  <td>1</td>
+  <td><code>DailyTimePanel.jsx</code><br><small style="color:var(--muted)">src/components/DailyTimePanel.jsx</small></td>
+  <td><span class="tag tag-hook">UI</span></td>
+  <td>External entry / no inbound edge</td>
+  <td><code>date.js</code><br><small style="color:var(--muted)">src/utils/date.js</small><br><code>formatDuration()</code><br><small style="color:var(--muted)">src/utils/date.js</small><br><code>taskDurationMinutes()</code><br><small style="color:var(--muted)">src/utils/date.js</small><br>+1 more</td>
+  <td>DailyTimePanel.jsx node in src/components/DailyTimePanel.jsx.</td>
+</tr>
+<tr>
+  <td>2</td>
+  <td><code>DailyTimePanel()</code><br><small style="color:var(--muted)">src/components/DailyTimePanel.jsx</small></td>
+  <td><span class="tag tag-hook">UI</span></td>
+  <td>External entry / no inbound edge</td>
+  <td><code>formatDuration()</code><br><small style="color:var(--muted)">src/utils/date.js</small><br><code>taskDurationMinutes()</code><br><small style="color:var(--muted)">src/utils/date.js</small><br><code>totalScheduledMinutes()</code><br><small style="color:var(--muted)">src/utils/date.js</small></td>
+  <td>DailyTimePanel() node in src/components/DailyTimePanel.jsx.</td>
+</tr>
+<tr>
+  <td>3</td>
+  <td><code>TaskCard.jsx</code><br><small style="color:var(--muted)">src/components/TaskCard.jsx</small></td>
+  <td><span class="tag tag-hook">UI</span></td>
+  <td>External entry / no inbound edge</td>
+  <td><code>date.js</code><br><small style="color:var(--muted)">src/utils/date.js</small><br><code>formatDuration()</code><br><small style="color:var(--muted)">src/utils/date.js</small><br><code>formatTimeRange()</code><br><small style="color:var(--muted)">src/utils/date.js</small><br>+6 more</td>
+  <td>TaskCard.jsx node in src/components/TaskCard.jsx.</td>
+</tr>
+<tr>
+  <td>4</td>
+  <td><code>TaskCard()</code><br><small style="color:var(--muted)">src/components/TaskCard.jsx</small></td>
+  <td><span class="tag tag-hook">UI</span></td>
+  <td>External entry / no inbound edge</td>
+  <td><code>formatDuration()</code><br><small style="color:var(--muted)">src/utils/date.js</small><br><code>formatTimeRange()</code><br><small style="color:var(--muted)">src/utils/date.js</small><br><code>taskDurationMinutes()</code><br><small style="color:var(--muted)">src/utils/date.js</small><br>+4 more</td>
+  <td>TaskCard() node in src/components/TaskCard.jsx.</td>
+</tr>
+<tr>
+  <td>5</td>
+  <td><code>TaskModal.jsx</code><br><small style="color:var(--muted)">src/components/TaskModal.jsx</small></td>
+  <td><span class="tag tag-hook">UI</span></td>
+  <td>External entry / no inbound edge</td>
+  <td><code>date.js</code><br><small style="color:var(--muted)">src/utils/date.js</small><br><code>formatDuration()</code><br><small style="color:var(--muted)">src/utils/date.js</small><br><code>taskProgressFromWindows()</code><br><small style="color:var(--muted)">src/utils/tasks.js</small><br>+5 more</td>
+  <td>TaskModal.jsx node in src/components/TaskModal.jsx.</td>
+</tr>
+<tr>
+  <td>6</td>
+  <td><code>emptyWindow()</code><br><small style="color:var(--muted)">src/components/TaskModal.jsx</small></td>
+  <td><span class="tag tag-hook">UI</span></td>
+  <td>External entry / no inbound edge</td>
+  <td><code>emptyForm()</code><br><small style="color:var(--muted)">src/components/TaskModal.jsx</small><br><code>formFromTask()</code><br><small style="color:var(--muted)">src/components/TaskModal.jsx</small></td>
+  <td>emptyWindow() node in src/components/TaskModal.jsx.</td>
+</tr>
+<tr>
+  <td>7</td>
+  <td><code>emptyForm()</code><br><small style="color:var(--muted)">src/components/TaskModal.jsx</small></td>
+  <td><span class="tag tag-hook">UI</span></td>
+  <td><code>emptyWindow()</code><br><small style="color:var(--muted)">src/components/TaskModal.jsx</small></td>
+  <td><code>formFromTask()</code><br><small style="color:var(--muted)">src/components/TaskModal.jsx</small><br><code>TaskModal()</code><br><small style="color:var(--muted)">src/components/TaskModal.jsx</small></td>
+  <td>emptyForm() node in src/components/TaskModal.jsx.</td>
+</tr>
+<tr>
+  <td>8</td>
+  <td><code>formFromTask()</code><br><small style="color:var(--muted)">src/components/TaskModal.jsx</small></td>
+  <td><span class="tag tag-hook">UI</span></td>
+  <td><code>emptyForm()</code><br><small style="color:var(--muted)">src/components/TaskModal.jsx</small><br><code>emptyWindow()</code><br><small style="color:var(--muted)">src/components/TaskModal.jsx</small></td>
+  <td><code>TaskModal()</code><br><small style="color:var(--muted)">src/components/TaskModal.jsx</small><br><code>workWindowWorkedMinutes()</code><br><small style="color:var(--muted)">src/utils/tasks.js</small></td>
+  <td>formFromTask() node in src/components/TaskModal.jsx.</td>
+</tr>
+<tr>
+  <td>9</td>
+  <td><code>windowStartDate()</code><br><small style="color:var(--muted)">src/components/TaskModal.jsx</small></td>
+  <td><span class="tag tag-hook">UI</span></td>
+  <td>External entry / no inbound edge</td>
+  <td><code>timeToMinutes()</code><br><small style="color:var(--muted)">src/utils/date.js</small></td>
+  <td>windowStartDate() node in src/components/TaskModal.jsx.</td>
+</tr>
+<tr>
+  <td>10</td>
+  <td><code>TaskModal()</code><br><small style="color:var(--muted)">src/components/TaskModal.jsx</small></td>
+  <td><span class="tag tag-hook">UI</span></td>
+  <td><code>emptyForm()</code><br><small style="color:var(--muted)">src/components/TaskModal.jsx</small><br><code>formFromTask()</code><br><small style="color:var(--muted)">src/components/TaskModal.jsx</small></td>
+  <td><code>formatDuration()</code><br><small style="color:var(--muted)">src/utils/date.js</small><br><code>totalWorkWindowMinutes()</code><br><small style="color:var(--muted)">src/utils/date.js</small><br><code>workWindowDurationMinutes()</code><br><small style="color:var(--muted)">src/utils/date.js</small><br>+2 more</td>
+  <td>TaskModal() node in src/components/TaskModal.jsx.</td>
+</tr>
+<tr>
+  <td>11</td>
+  <td><code>date.js</code><br><small style="color:var(--muted)">src/utils/date.js</small></td>
+  <td><span class="tag tag-class">Module</span></td>
+  <td><code>DailyTimePanel.jsx</code><br><small style="color:var(--muted)">src/components/DailyTimePanel.jsx</small><br><code>TaskCard.jsx</code><br><small style="color:var(--muted)">src/components/TaskCard.jsx</small><br><code>TaskModal.jsx</code><br><small style="color:var(--muted)">src/components/TaskModal.jsx</small></td>
+  <td>No direct outbound edge</td>
+  <td>date.js node in src/utils/date.js.</td>
+</tr>
+<tr>
+  <td>12</td>
+  <td><code>MONTH_FORMATTER</code><br><small style="color:var(--muted)">src/utils/date.js</small></td>
+  <td><span class="tag tag-class">Class</span></td>
+  <td>External entry / no inbound edge</td>
+  <td>No direct outbound edge</td>
+  <td>MONTH_FORMATTER node in src/utils/date.js.</td>
+</tr>
+<tr>
+  <td>13</td>
+  <td><code>formatMonth()</code><br><small style="color:var(--muted)">src/utils/date.js</small></td>
+  <td><span class="tag tag-func">Function</span></td>
+  <td>External entry / no inbound edge</td>
+  <td>No direct outbound edge</td>
+  <td>formatMonth() node in src/utils/date.js.</td>
+</tr>
+<tr>
+  <td>14</td>
+  <td><code>formatTime()</code><br><small style="color:var(--muted)">src/utils/date.js</small></td>
+  <td><span class="tag tag-func">Function</span></td>
+  <td>External entry / no inbound edge</td>
+  <td><code>formatTimeRange()</code><br><small style="color:var(--muted)">src/utils/date.js</small></td>
+  <td>formatTime() node in src/utils/date.js.</td>
+</tr>
+<tr>
+  <td>15</td>
+  <td><code>timeToMinutes()</code><br><small style="color:var(--muted)">src/utils/date.js</small></td>
+  <td><span class="tag tag-func">Function</span></td>
+  <td><code>TaskModal.jsx</code><br><small style="color:var(--muted)">src/components/TaskModal.jsx</small><br><code>windowStartDate()</code><br><small style="color:var(--muted)">src/components/TaskModal.jsx</small></td>
+  <td><code>availableWorkWindows()</code><br><small style="color:var(--muted)">src/utils/date.js</small><br><code>taskDurationMinutes()</code><br><small style="color:var(--muted)">src/utils/date.js</small><br><code>workWindowDurationMinutes()</code><br><small style="color:var(--muted)">src/utils/date.js</small></td>
+  <td>timeToMinutes() node in src/utils/date.js.</td>
+</tr>
+<tr>
+  <td>16</td>
+  <td><code>minutesToTime()</code><br><small style="color:var(--muted)">src/utils/date.js</small></td>
+  <td><span class="tag tag-func">Function</span></td>
+  <td>External entry / no inbound edge</td>
+  <td><code>availableWorkWindows()</code><br><small style="color:var(--muted)">src/utils/date.js</small></td>
+  <td>Verifies imports, entry points, or version behavior.</td>
+</tr>
+<tr>
+  <td>17</td>
+  <td><code>formatTimeRange()</code><br><small style="color:var(--muted)">src/utils/date.js</small></td>
+  <td><span class="tag tag-func">Function</span></td>
+  <td><code>formatTime()</code><br><small style="color:var(--muted)">src/utils/date.js</small><br><code>TaskCard()</code><br><small style="color:var(--muted)">src/components/TaskCard.jsx</small><br><code>TaskCard.jsx</code><br><small style="color:var(--muted)">src/components/TaskCard.jsx</small></td>
+  <td>No direct outbound edge</td>
+  <td>formatTimeRange() node in src/utils/date.js.</td>
+</tr>
+<tr>
+  <td>18</td>
+  <td><code>taskDurationMinutes()</code><br><small style="color:var(--muted)">src/utils/date.js</small></td>
+  <td><span class="tag tag-func">Function</span></td>
+  <td><code>DailyTimePanel()</code><br><small style="color:var(--muted)">src/components/DailyTimePanel.jsx</small><br><code>DailyTimePanel.jsx</code><br><small style="color:var(--muted)">src/components/DailyTimePanel.jsx</small><br><code>TaskCard()</code><br><small style="color:var(--muted)">src/components/TaskCard.jsx</small><br>+2 more</td>
+  <td><code>totalScheduledMinutes()</code><br><small style="color:var(--muted)">src/utils/date.js</small><br><code>workWindowDurationMinutes()</code><br><small style="color:var(--muted)">src/utils/date.js</small></td>
+  <td>taskDurationMinutes() node in src/utils/date.js.</td>
+</tr>
+<tr>
+  <td>19</td>
+  <td><code>workWindowDurationMinutes()</code><br><small style="color:var(--muted)">src/utils/date.js</small></td>
+  <td><span class="tag tag-func">Function</span></td>
+  <td><code>TaskCard()</code><br><small style="color:var(--muted)">src/components/TaskCard.jsx</small><br><code>TaskCard.jsx</code><br><small style="color:var(--muted)">src/components/TaskCard.jsx</small><br><code>taskDurationMinutes()</code><br><small style="color:var(--muted)">src/utils/date.js</small><br>+3 more</td>
+  <td><code>totalWorkWindowMinutes()</code><br><small style="color:var(--muted)">src/utils/date.js</small><br><code>workWindowProgress()</code><br><small style="color:var(--muted)">src/utils/tasks.js</small><br><code>workWindowWorkedMinutes()</code><br><small style="color:var(--muted)">src/utils/tasks.js</small></td>
+  <td>workWindowDurationMinutes() node in src/utils/date.js.</td>
+</tr>
+<tr>
+  <td>20</td>
+  <td><code>totalWorkWindowMinutes()</code><br><small style="color:var(--muted)">src/utils/date.js</small></td>
+  <td><span class="tag tag-func">Function</span></td>
+  <td><code>TaskCard()</code><br><small style="color:var(--muted)">src/components/TaskCard.jsx</small><br><code>TaskCard.jsx</code><br><small style="color:var(--muted)">src/components/TaskCard.jsx</small><br><code>TaskModal()</code><br><small style="color:var(--muted)">src/components/TaskModal.jsx</small><br>+2 more</td>
+  <td><code>taskProgressFromWindows()</code><br><small style="color:var(--muted)">src/utils/tasks.js</small></td>
+  <td>totalWorkWindowMinutes() node in src/utils/date.js.</td>
+</tr>
+<tr>
+  <td>21</td>
+  <td><code>totalScheduledMinutes()</code><br><small style="color:var(--muted)">src/utils/date.js</small></td>
+  <td><span class="tag tag-func">Function</span></td>
+  <td><code>DailyTimePanel()</code><br><small style="color:var(--muted)">src/components/DailyTimePanel.jsx</small><br><code>DailyTimePanel.jsx</code><br><small style="color:var(--muted)">src/components/DailyTimePanel.jsx</small><br><code>taskDurationMinutes()</code><br><small style="color:var(--muted)">src/utils/date.js</small></td>
+  <td>No direct outbound edge</td>
+  <td>totalScheduledMinutes() node in src/utils/date.js.</td>
+</tr>
+<tr>
+  <td>22</td>
+  <td><code>formatDuration()</code><br><small style="color:var(--muted)">src/utils/date.js</small></td>
+  <td><span class="tag tag-func">Function</span></td>
+  <td><code>DailyTimePanel()</code><br><small style="color:var(--muted)">src/components/DailyTimePanel.jsx</small><br><code>DailyTimePanel.jsx</code><br><small style="color:var(--muted)">src/components/DailyTimePanel.jsx</small><br><code>TaskCard()</code><br><small style="color:var(--muted)">src/components/TaskCard.jsx</small><br>+3 more</td>
+  <td>No direct outbound edge</td>
+  <td>formatDuration() node in src/utils/date.js.</td>
+</tr>
+<tr>
+  <td>23</td>
+  <td><code>taskWindows()</code><br><small style="color:var(--muted)">src/utils/date.js</small></td>
+  <td><span class="tag tag-func">Function</span></td>
+  <td>External entry / no inbound edge</td>
+  <td>No direct outbound edge</td>
+  <td>taskWindows() node in src/utils/date.js.</td>
+</tr>
+<tr>
+  <td>24</td>
+  <td><code>availableWorkWindows()</code><br><small style="color:var(--muted)">src/utils/date.js</small></td>
+  <td><span class="tag tag-func">Function</span></td>
+  <td><code>minutesToTime()</code><br><small style="color:var(--muted)">src/utils/date.js</small><br><code>timeToMinutes()</code><br><small style="color:var(--muted)">src/utils/date.js</small></td>
+  <td>No direct outbound edge</td>
+  <td>availableWorkWindows() node in src/utils/date.js.</td>
+</tr>
+<tr>
+  <td>25</td>
+  <td><code>addMonths()</code><br><small style="color:var(--muted)">src/utils/date.js</small></td>
+  <td><span class="tag tag-func">Function</span></td>
+  <td>External entry / no inbound edge</td>
+  <td>No direct outbound edge</td>
+  <td>addMonths() node in src/utils/date.js.</td>
+</tr>
+<tr>
+  <td>26</td>
+  <td><code>workWindowWorkedMinutes()</code><br><small style="color:var(--muted)">src/utils/tasks.js</small></td>
+  <td><span class="tag tag-func">Function</span></td>
+  <td><code>formFromTask()</code><br><small style="color:var(--muted)">src/components/TaskModal.jsx</small><br><code>TaskCard()</code><br><small style="color:var(--muted)">src/components/TaskCard.jsx</small><br><code>TaskCard.jsx</code><br><small style="color:var(--muted)">src/components/TaskCard.jsx</small><br>+3 more</td>
+  <td><code>taskProgressFromWindows()</code><br><small style="color:var(--muted)">src/utils/tasks.js</small><br><code>workWindowProgress()</code><br><small style="color:var(--muted)">src/utils/tasks.js</small></td>
+  <td>workWindowWorkedMinutes() node in src/utils/tasks.js.</td>
+</tr>
+<tr>
+  <td>27</td>
+  <td><code>workWindowProgress()</code><br><small style="color:var(--muted)">src/utils/tasks.js</small></td>
+  <td><span class="tag tag-func">Function</span></td>
+  <td><code>TaskCard()</code><br><small style="color:var(--muted)">src/components/TaskCard.jsx</small><br><code>TaskCard.jsx</code><br><small style="color:var(--muted)">src/components/TaskCard.jsx</small><br><code>TaskModal()</code><br><small style="color:var(--muted)">src/components/TaskModal.jsx</small><br>+3 more</td>
+  <td>No direct outbound edge</td>
+  <td>workWindowProgress() node in src/utils/tasks.js.</td>
+</tr>
+<tr>
+  <td>28</td>
+  <td><code>taskProgressFromWindows()</code><br><small style="color:var(--muted)">src/utils/tasks.js</small></td>
+  <td><span class="tag tag-func">Function</span></td>
+  <td><code>TaskCard.jsx</code><br><small style="color:var(--muted)">src/components/TaskCard.jsx</small><br><code>TaskModal.jsx</code><br><small style="color:var(--muted)">src/components/TaskModal.jsx</small><br><code>totalWorkWindowMinutes()</code><br><small style="color:var(--muted)">src/utils/date.js</small><br>+1 more</td>
+  <td>No direct outbound edge</td>
+  <td>taskProgressFromWindows() node in src/utils/tasks.js.</td>
+</tr>
+</table>
+
+<div class="grid">
+  <div class="card">
+    <h4>Key Files</h4>
+    <table style="width:100%;font-size:0.85rem;">
+      <tr><th>File</th><th>Coverage</th></tr>
+      <tr><td><code>src/utils/date.js</code></td><td>15 nodes</td></tr>
+<tr><td><code>src/components/TaskModal.jsx</code></td><td>6 nodes</td></tr>
+<tr><td><code>src/utils/tasks.js</code></td><td>3 nodes</td></tr>
+<tr><td><code>src/components/DailyTimePanel.jsx</code></td><td>2 nodes</td></tr>
+<tr><td><code>src/components/TaskCard.jsx</code></td><td>2 nodes</td></tr>
+    </table>
+  </div>
+  <div class="card">
+    <h4>Design Notes</h4>
+    <p>This section comes from graphify community clustering. Relationship summary: calls x35, contains x21, imports x18, imports x3. The diagram prioritizes high-confidence calls or usage relationships; the table keeps the broader node inventory.</p>
+  </div>
+</div>
+<hr>
+
+<!-- ====== 7. App.jsx ====== -->
+<h2 id="app-jsx">7. App.jsx</h2>
+<p>App.jsx groups implementation around hooks, components, animatedaurajsx, useplannersettingsjs, mostly in src/components/AnimatedAura.jsx, src/hooks/usePlannerSettings.js, src/hooks/useTaskLibrary.js. This section covers 26 nodes and 39 internal edges; the diagram shows only representative relationships to stay readable.</p>
+
+<div class="mermaid">
+%%{init: {"theme": "dark", "themeVariables": {"fontSize": "15.0px", "fontFamily": "Segoe UI, system-ui, sans-serif", "primaryColor": "#1e293b", "primaryTextColor": "#e2e8f0", "primaryBorderColor": "#38bdf8", "secondaryColor": "#0f172a", "tertiaryColor": "#334155", "lineColor": "#64748b", "textColor": "#e2e8f0"}, "flowchart": {"htmlLabels": true, "curve": "basis", "nodeSpacing": 48, "rankSpacing": 64, "padding": 14, "diagramPadding": 10, "useMaxWidth": true}}}%%
+flowchart LR
+    %% Section: App.jsx (26 nodes, 39 edges)
+    subgraph app_jsx_src_components_AnimatedAura_jsx_9f570f76["src/components/AnimatedAura.jsx"]
+        src_components_animatedaura_28da981c("AnimatedAura.jsx")
+        src_components_animatedaura_animatedaura_a02a241b("AnimatedAura()<br/><small>src/components/AnimatedAura.jsx</small>")
+        src_components_animatedaura_colors_80a41e5f("colors<br/><small>src/components/AnimatedAura.jsx</small>")
+    end
+    subgraph app_jsx_src_components_Header_jsx_04d99dce["src/components/Header.jsx"]
+        src_components_header_426ae262("Header.jsx")
+        src_components_header_header_e8fa6442("Header()<br/><small>src/components/Header.jsx</small>")
+    end
+    subgraph app_jsx_src_components_Sidebar_jsx_00722509["src/components/Sidebar.jsx"]
+        src_components_sidebar_167162c6("Sidebar.jsx")
+        src_components_sidebar_sidebar_128f67d6("Sidebar()<br/><small>src/components/Sidebar.jsx</small>")
+    end
+    subgraph app_jsx_src_components_Toast_jsx_c8202bef["src/components/Toast.jsx"]
+        src_components_toast_721e0524("Toast.jsx")
+        src_components_toast_toast_6540d2b5("Toast()<br/><small>src/components/Toast.jsx</small>")
+    end
+    subgraph app_jsx_src_hooks_usePlannerSettings_js_495e0d8d["src/hooks/usePlannerSettings.js"]
+        src_hooks_useplannersettings_8f944761("usePlannerSettings.js")
+        src_hooks_useplannersettings_useplannersettings_128858b8("usePlannerSettings()<br/><small>src/hooks/usePlannerSettings.js</small>")
+    end
+    subgraph app_jsx_src_hooks_useTaskLibrary_js_952f94af["src/hooks/useTaskLibrary.js"]
+        src_hooks_usetasklibrary_a61863ca("useTaskLibrary.js")
+        src_hooks_usetasklibrary_usetasklibrary_1cb6d99e("useTaskLibrary()<br/><small>src/hooks/useTaskLibrary.js</small>")
+    end
+    subgraph app_jsx_src_hooks_useTaskMilestones_js_0f8755b1["src/hooks/useTaskMilestones.js"]
+        src_hooks_usetaskmilestones_766be3df("useTaskMilestones.js")
+        src_hooks_usetaskmilestones_usetaskmilestones_40973705("useTaskMilestones()<br/><small>src/hooks/useTaskMilestones.js</small>")
+    end
+    subgraph app_jsx_src_hooks_useTheme_js_1473caad["src/hooks/useTheme.js"]
+        src_hooks_usetheme_c1cc3474("useTheme.js")
+        src_hooks_usetheme_usetheme_e4510e9a("useTheme()<br/><small>src/hooks/useTheme.js</small>")
+    end
+    src_app_46efd68e("App.jsx")
+    src_app_46efd68e -->|imports| src_components_animatedaura_28da981c
+    src_app_46efd68e -->|imports| src_components_animatedaura_animatedaura_a02a241b
+    src_app_46efd68e -->|imports| src_components_header_426ae262
+    src_app_46efd68e -->|imports| src_components_header_header_e8fa6442
+    src_app_46efd68e -->|imports| src_components_sidebar_167162c6
+    src_app_46efd68e -->|imports| src_components_sidebar_sidebar_128f67d6
+    src_app_46efd68e -->|imports| src_components_toast_721e0524
+    src_app_46efd68e -->|imports| src_components_toast_toast_6540d2b5
+    src_app_46efd68e -->|imports| src_hooks_useplannersettings_8f944761
+    src_app_46efd68e -->|imports| src_hooks_useplannersettings_useplannersettings_128858b8
+    src_app_46efd68e -->|imports| src_hooks_usetasklibrary_a61863ca
+    src_app_46efd68e -->|imports| src_hooks_usetasklibrary_usetasklibrary_1cb6d99e
+    src_app_46efd68e -->|imports| src_hooks_usetaskmilestones_766be3df
+    src_app_46efd68e -->|imports| src_hooks_usetaskmilestones_usetaskmilestones_40973705
+    src_app_46efd68e -->|imports| src_hooks_usetheme_c1cc3474
+    src_app_46efd68e -->|imports| src_hooks_usetheme_usetheme_e4510e9a
+    %% Omitted for readability: 8 nodes, 0 edges
+    class src_components_animatedaura_28da981c ui;
+    class src_components_animatedaura_animatedaura_a02a241b ui;
+    class src_components_animatedaura_colors_80a41e5f ui;
+    class src_components_header_426ae262 ui;
+    class src_components_header_header_e8fa6442 ui;
+    class src_components_sidebar_167162c6 ui;
+    class src_components_sidebar_sidebar_128f67d6 ui;
+    class src_components_toast_721e0524 ui;
+    class src_components_toast_toast_6540d2b5 ui;
+    class src_hooks_useplannersettings_8f944761 ui;
+    class src_hooks_useplannersettings_useplannersettings_128858b8 ui;
+    class src_hooks_usetasklibrary_a61863ca ui;
+    class src_hooks_usetasklibrary_usetasklibrary_1cb6d99e ui;
+    class src_hooks_usetaskmilestones_766be3df ui;
+    class src_hooks_usetaskmilestones_usetaskmilestones_40973705 ui;
+    class src_hooks_usetheme_c1cc3474 ui;
+    class src_hooks_usetheme_usetheme_e4510e9a ui;
+    class src_app_46efd68e ui;
+    classDef entry fill:#422006,stroke:#fbbf24,color:#fde68a,stroke-width:1px;
+    classDef api fill:#450a0a,stroke:#f87171,color:#fee2e2,stroke-width:1px;
+    classDef async fill:#2e1065,stroke:#a78bfa,color:#ede9fe,stroke-width:1px;
+    classDef klass fill:#064e3b,stroke:#34d399,color:#d1fae5,stroke-width:1px;
+    classDef ui fill:#831843,stroke:#f472b6,color:#fce7f3,stroke-width:1px;
+    classDef module fill:#172554,stroke:#60a5fa,color:#dbeafe,stroke-width:1px;
+    classDef test fill:#3f3f46,stroke:#a1a1aa,color:#f4f4f5,stroke-width:1px;
+    classDef concept fill:#292524,stroke:#a8a29e,color:#fafaf9,stroke-dasharray:4 3;
+    classDef function fill:#0f172a,stroke:#38bdf8,color:#e0f2fe,stroke-width:1px;
+</div>
+
+<h3>Call Details</h3>
+<table class="call-table">
+<tr>
+  <th style="width:5%">#</th>
+  <th style="width:28%">Node</th>
+  <th style="width:10%">Type</th>
+  <th style="width:17%">Caller</th>
+  <th style="width:20%">Callees</th>
+  <th style="width:20%">Description</th>
+</tr>
+<tr>
+  <td>1</td>
+  <td><code>App.jsx</code><br><small style="color:var(--muted)">src/App.jsx</small></td>
+  <td><span class="tag tag-hook">UI</span></td>
+  <td>External entry / no inbound edge</td>
+  <td><code>AnimatedAura()</code><br><small style="color:var(--muted)">src/components/AnimatedAura.jsx</small><br><code>AnimatedAura.jsx</code><br><small style="color:var(--muted)">src/components/AnimatedAura.jsx</small><br><code>Header()</code><br><small style="color:var(--muted)">src/components/Header.jsx</small><br>+13 more</td>
+  <td>App.jsx node in src/App.jsx.</td>
+</tr>
+<tr>
+  <td>2</td>
+  <td><code>AnimatedAura.jsx</code><br><small style="color:var(--muted)">src/components/AnimatedAura.jsx</small></td>
+  <td><span class="tag tag-hook">UI</span></td>
+  <td><code>App.jsx</code><br><small style="color:var(--muted)">src/App.jsx</small></td>
+  <td>No direct outbound edge</td>
+  <td>AnimatedAura.jsx node in src/components/AnimatedAura.jsx.</td>
+</tr>
+<tr>
+  <td>3</td>
+  <td><code>colors</code><br><small style="color:var(--muted)">src/components/AnimatedAura.jsx</small></td>
+  <td><span class="tag tag-hook">UI</span></td>
+  <td>External entry / no inbound edge</td>
+  <td>No direct outbound edge</td>
+  <td>colors node in src/components/AnimatedAura.jsx.</td>
+</tr>
+<tr>
+  <td>4</td>
+  <td><code>hexToRgb()</code><br><small style="color:var(--muted)">src/components/AnimatedAura.jsx</small></td>
+  <td><span class="tag tag-hook">UI</span></td>
+  <td>External entry / no inbound edge</td>
+  <td>No direct outbound edge</td>
+  <td>hexToRgb() node in src/components/AnimatedAura.jsx.</td>
+</tr>
+<tr>
+  <td>5</td>
+  <td><code>AnimatedAura()</code><br><small style="color:var(--muted)">src/components/AnimatedAura.jsx</small></td>
+  <td><span class="tag tag-hook">UI</span></td>
+  <td><code>App.jsx</code><br><small style="color:var(--muted)">src/App.jsx</small></td>
+  <td>No direct outbound edge</td>
+  <td>AnimatedAura() node in src/components/AnimatedAura.jsx.</td>
+</tr>
+<tr>
+  <td>6</td>
+  <td><code>Header.jsx</code><br><small style="color:var(--muted)">src/components/Header.jsx</small></td>
+  <td><span class="tag tag-hook">UI</span></td>
+  <td><code>App.jsx</code><br><small style="color:var(--muted)">src/App.jsx</small></td>
+  <td>No direct outbound edge</td>
+  <td>Header.jsx node in src/components/Header.jsx.</td>
+</tr>
+<tr>
+  <td>7</td>
+  <td><code>Header()</code><br><small style="color:var(--muted)">src/components/Header.jsx</small></td>
+  <td><span class="tag tag-hook">UI</span></td>
+  <td><code>App.jsx</code><br><small style="color:var(--muted)">src/App.jsx</small></td>
+  <td>No direct outbound edge</td>
+  <td>Header() node in src/components/Header.jsx.</td>
+</tr>
+<tr>
+  <td>8</td>
+  <td><code>Sidebar.jsx</code><br><small style="color:var(--muted)">src/components/Sidebar.jsx</small></td>
+  <td><span class="tag tag-hook">UI</span></td>
+  <td><code>App.jsx</code><br><small style="color:var(--muted)">src/App.jsx</small></td>
+  <td>No direct outbound edge</td>
+  <td>Organizes documentation pages, navigation, or content lookup.</td>
+</tr>
+<tr>
+  <td>9</td>
+  <td><code>Sidebar()</code><br><small style="color:var(--muted)">src/components/Sidebar.jsx</small></td>
+  <td><span class="tag tag-hook">UI</span></td>
+  <td><code>App.jsx</code><br><small style="color:var(--muted)">src/App.jsx</small></td>
+  <td>No direct outbound edge</td>
+  <td>Organizes documentation pages, navigation, or content lookup.</td>
+</tr>
+<tr>
+  <td>10</td>
+  <td><code>Toast.jsx</code><br><small style="color:var(--muted)">src/components/Toast.jsx</small></td>
+  <td><span class="tag tag-hook">UI</span></td>
+  <td><code>App.jsx</code><br><small style="color:var(--muted)">src/App.jsx</small></td>
+  <td>No direct outbound edge</td>
+  <td>Toast.jsx node in src/components/Toast.jsx.</td>
+</tr>
+<tr>
+  <td>11</td>
+  <td><code>Toast()</code><br><small style="color:var(--muted)">src/components/Toast.jsx</small></td>
+  <td><span class="tag tag-hook">UI</span></td>
+  <td><code>App.jsx</code><br><small style="color:var(--muted)">src/App.jsx</small></td>
+  <td>No direct outbound edge</td>
+  <td>Toast() node in src/components/Toast.jsx.</td>
+</tr>
+<tr>
+  <td>12</td>
+  <td><code>usePlannerSettings.js</code><br><small style="color:var(--muted)">src/hooks/usePlannerSettings.js</small></td>
+  <td><span class="tag tag-hook">UI</span></td>
+  <td><code>App.jsx</code><br><small style="color:var(--muted)">src/App.jsx</small></td>
+  <td>No direct outbound edge</td>
+  <td>usePlannerSettings.js node in src/hooks/usePlannerSettings.js.</td>
+</tr>
+<tr>
+  <td>13</td>
+  <td><code>DEFAULT_SETTINGS</code><br><small style="color:var(--muted)">src/hooks/usePlannerSettings.js</small></td>
+  <td><span class="tag tag-class">Class</span></td>
+  <td>External entry / no inbound edge</td>
+  <td>No direct outbound edge</td>
+  <td>DEFAULT_SETTINGS node in src/hooks/usePlannerSettings.js.</td>
+</tr>
+<tr>
+  <td>14</td>
+  <td><code>readSettings()</code><br><small style="color:var(--muted)">src/hooks/usePlannerSettings.js</small></td>
+  <td><span class="tag tag-func">Function</span></td>
+  <td>External entry / no inbound edge</td>
+  <td>No direct outbound edge</td>
+  <td>readSettings() node in src/hooks/usePlannerSettings.js.</td>
+</tr>
+<tr>
+  <td>15</td>
+  <td><code>usePlannerSettings()</code><br><small style="color:var(--muted)">src/hooks/usePlannerSettings.js</small></td>
+  <td><span class="tag tag-hook">UI</span></td>
+  <td><code>App.jsx</code><br><small style="color:var(--muted)">src/App.jsx</small></td>
+  <td>No direct outbound edge</td>
+  <td>usePlannerSettings() node in src/hooks/usePlannerSettings.js.</td>
+</tr>
+<tr>
+  <td>16</td>
+  <td><code>useTaskLibrary.js</code><br><small style="color:var(--muted)">src/hooks/useTaskLibrary.js</small></td>
+  <td><span class="tag tag-hook">UI</span></td>
+  <td><code>App.jsx</code><br><small style="color:var(--muted)">src/App.jsx</small></td>
+  <td>No direct outbound edge</td>
+  <td>useTaskLibrary.js node in src/hooks/useTaskLibrary.js.</td>
+</tr>
+<tr>
+  <td>17</td>
+  <td><code>normalizeLibraryTask()</code><br><small style="color:var(--muted)">src/hooks/useTaskLibrary.js</small></td>
+  <td><span class="tag tag-func">Function</span></td>
+  <td>External entry / no inbound edge</td>
+  <td>No direct outbound edge</td>
+  <td>normalizeLibraryTask() node in src/hooks/useTaskLibrary.js.</td>
+</tr>
+<tr>
+  <td>18</td>
+  <td><code>readLibrary()</code><br><small style="color:var(--muted)">src/hooks/useTaskLibrary.js</small></td>
+  <td><span class="tag tag-func">Function</span></td>
+  <td>External entry / no inbound edge</td>
+  <td>No direct outbound edge</td>
+  <td>readLibrary() node in src/hooks/useTaskLibrary.js.</td>
+</tr>
+<tr>
+  <td>19</td>
+  <td><code>useTaskLibrary()</code><br><small style="color:var(--muted)">src/hooks/useTaskLibrary.js</small></td>
+  <td><span class="tag tag-hook">UI</span></td>
+  <td><code>App.jsx</code><br><small style="color:var(--muted)">src/App.jsx</small></td>
+  <td>No direct outbound edge</td>
+  <td>useTaskLibrary() node in src/hooks/useTaskLibrary.js.</td>
+</tr>
+<tr>
+  <td>20</td>
+  <td><code>useTaskMilestones.js</code><br><small style="color:var(--muted)">src/hooks/useTaskMilestones.js</small></td>
+  <td><span class="tag tag-hook">UI</span></td>
+  <td><code>App.jsx</code><br><small style="color:var(--muted)">src/App.jsx</small></td>
+  <td>No direct outbound edge</td>
+  <td>useTaskMilestones.js node in src/hooks/useTaskMilestones.js.</td>
+</tr>
+<tr>
+  <td>21</td>
+  <td><code>normalizeMilestone()</code><br><small style="color:var(--muted)">src/hooks/useTaskMilestones.js</small></td>
+  <td><span class="tag tag-func">Function</span></td>
+  <td>External entry / no inbound edge</td>
+  <td>No direct outbound edge</td>
+  <td>normalizeMilestone() node in src/hooks/useTaskMilestones.js.</td>
+</tr>
+<tr>
+  <td>22</td>
+  <td><code>readMilestones()</code><br><small style="color:var(--muted)">src/hooks/useTaskMilestones.js</small></td>
+  <td><span class="tag tag-func">Function</span></td>
+  <td>External entry / no inbound edge</td>
+  <td>No direct outbound edge</td>
+  <td>readMilestones() node in src/hooks/useTaskMilestones.js.</td>
+</tr>
+<tr>
+  <td>23</td>
+  <td><code>useTaskMilestones()</code><br><small style="color:var(--muted)">src/hooks/useTaskMilestones.js</small></td>
+  <td><span class="tag tag-hook">UI</span></td>
+  <td><code>App.jsx</code><br><small style="color:var(--muted)">src/App.jsx</small></td>
+  <td>No direct outbound edge</td>
+  <td>useTaskMilestones() node in src/hooks/useTaskMilestones.js.</td>
+</tr>
+<tr>
+  <td>24</td>
+  <td><code>useTheme.js</code><br><small style="color:var(--muted)">src/hooks/useTheme.js</small></td>
+  <td><span class="tag tag-hook">UI</span></td>
+  <td><code>App.jsx</code><br><small style="color:var(--muted)">src/App.jsx</small></td>
+  <td>No direct outbound edge</td>
+  <td>useTheme.js node in src/hooks/useTheme.js.</td>
+</tr>
+<tr>
+  <td>25</td>
+  <td><code>getInitialTheme()</code><br><small style="color:var(--muted)">src/hooks/useTheme.js</small></td>
+  <td><span class="tag tag-func">Function</span></td>
+  <td>External entry / no inbound edge</td>
+  <td>No direct outbound edge</td>
+  <td>getInitialTheme() node in src/hooks/useTheme.js.</td>
+</tr>
+<tr>
+  <td>26</td>
+  <td><code>useTheme()</code><br><small style="color:var(--muted)">src/hooks/useTheme.js</small></td>
+  <td><span class="tag tag-hook">UI</span></td>
+  <td><code>App.jsx</code><br><small style="color:var(--muted)">src/App.jsx</small></td>
+  <td>No direct outbound edge</td>
+  <td>useTheme() node in src/hooks/useTheme.js.</td>
+</tr>
+</table>
+
+<div class="grid">
+  <div class="card">
+    <h4>Key Files</h4>
+    <table style="width:100%;font-size:0.85rem;">
+      <tr><th>File</th><th>Coverage</th></tr>
+      <tr><td><code>src/components/AnimatedAura.jsx</code></td><td>4 nodes</td></tr>
+<tr><td><code>src/hooks/usePlannerSettings.js</code></td><td>4 nodes</td></tr>
+<tr><td><code>src/hooks/useTaskLibrary.js</code></td><td>4 nodes</td></tr>
+<tr><td><code>src/hooks/useTaskMilestones.js</code></td><td>4 nodes</td></tr>
+<tr><td><code>src/hooks/useTheme.js</code></td><td>3 nodes</td></tr>
+<tr><td><code>src/components/Header.jsx</code></td><td>2 nodes</td></tr>
+<tr><td><code>src/components/Sidebar.jsx</code></td><td>2 nodes</td></tr>
+<tr><td><code>src/components/Toast.jsx</code></td><td>2 nodes</td></tr>
+    </table>
+  </div>
+  <div class="card">
+    <h4>Design Notes</h4>
+    <p>This section comes from graphify community clustering. Relationship summary: contains x17, imports x8, imports x8. The diagram prioritizes high-confidence calls or usage relationships; the table keeps the broader node inventory.</p>
+  </div>
+</div>
+<hr>
+
+<!-- ====== 8. tasks.js ====== -->
+<h2 id="tasks-js">8. tasks.js</h2>
+<p>tasks.js groups implementation around tasksyncjs, services, usetasksjs, hooks, mostly in src/services/taskSync.js, src/hooks/useTasks.js, src/lib/supabase.js. This section covers 18 nodes and 52 internal edges; the diagram shows only representative relationships to stay readable.</p>
+
+<div class="mermaid">
+%%{init: {"theme": "dark", "themeVariables": {"fontSize": "15.0px", "fontFamily": "Segoe UI, system-ui, sans-serif", "primaryColor": "#1e293b", "primaryTextColor": "#e2e8f0", "primaryBorderColor": "#38bdf8", "secondaryColor": "#0f172a", "tertiaryColor": "#334155", "lineColor": "#64748b", "textColor": "#e2e8f0"}, "flowchart": {"htmlLabels": true, "curve": "basis", "nodeSpacing": 48, "rankSpacing": 64, "padding": 14, "diagramPadding": 10, "useMaxWidth": true}}}%%
+flowchart LR
+    %% Section: tasks.js (18 nodes, 52 edges)
+    subgraph tasks_js_src_services_taskSync_js_79cf79f8["src/services/taskSync.js"]
+        src_services_tasksync_haspendingsync_90544dc8("hasPendingSync()<br/><small>src/services/taskSync.js</small>")
+        src_services_tasksync_schedulecloudsync_8c8a51ce("scheduleCloudSync()<br/><small>src/services/taskSync.js</small>")
+        src_services_tasksync_flushcloudsync_32d666ad("flushCloudSync()<br/><small>src/services/taskSync.js</small>")
+        src_services_tasksync_hydratefromcloud_35b480ab("hydrateFromCloud()<br/><small>src/services/taskSync.js</small>")
+        src_services_tasksync_initonlinesync_e403bb45("initOnlineSync()<br/><small>src/services/taskSync.js</small>")
+        src_services_tasksync_fetchremotesnapshot_eeb6a933("fetchRemoteSnapshot()<br/><small>src/services/taskSync.js</small>")
+        src_services_tasksync_pushremotesnapshot_5e6d140b("pushRemoteSnapshot()<br/><small>src/services/taskSync.js</small>")
+        src_services_tasksync_ensureauth_ff0e85a3("ensureAuth()<br/><small>src/services/taskSync.js</small>")
+        src_services_tasksync_resolvemergedtasks_6e8ce5ce("resolveMergedTasks()<br/><small>src/services/taskSync.js</small>")
+        src_services_tasksync_10654617("taskSync.js")
+    end
+    subgraph tasks_js_src_hooks_useTasks_js_4e37c0d0["src/hooks/useTasks.js"]
+        src_hooks_usetasks_9168f6e9("useTasks.js")
+        src_hooks_usetasks_usetasks_4625b5f7("useTasks()<br/><small>src/hooks/useTasks.js</small>")
+        src_hooks_usetasks_parsetasks_26e6ce1b("parseTasks()<br/><small>src/hooks/useTasks.js</small>")
+        src_hooks_usetasks_loadtasks_3031bfa4("loadTasks()<br/><small>src/hooks/useTasks.js</small>")
+        src_hooks_usetasks_persisttasks_15c09bed("persistTasks()<br/><small>src/hooks/useTasks.js</small>")
+    end
+    subgraph tasks_js_src_lib_supabase_js_4398dce5["src/lib/supabase.js"]
+        src_lib_supabase_issupabaseconfigured_6d962844("isSupabaseConfigured()<br/><small>src/lib/supabase.js</small>")
+        src_lib_supabase_getsupabase_d8c82a97("getSupabase()<br/><small>src/lib/supabase.js</small>")
+        src_lib_supabase_6d69975a("supabase.js")
+    end
+    src_hooks_usetasks_parsetasks_26e6ce1b -->|calls| src_hooks_usetasks_loadtasks_3031bfa4
+    src_hooks_usetasks_parsetasks_26e6ce1b -->|calls| src_hooks_usetasks_persisttasks_15c09bed
+    src_hooks_usetasks_loadtasks_3031bfa4 -->|calls| src_hooks_usetasks_usetasks_4625b5f7
+    src_hooks_usetasks_persisttasks_15c09bed -->|calls| src_services_tasksync_schedulecloudsync_8c8a51ce
+    src_hooks_usetasks_persisttasks_15c09bed -->|calls| src_hooks_usetasks_usetasks_4625b5f7
+    src_hooks_usetasks_usetasks_4625b5f7 -->|calls| src_lib_supabase_issupabaseconfigured_6d962844
+    src_hooks_usetasks_usetasks_4625b5f7 -->|calls| src_services_tasksync_flushcloudsync_32d666ad
+    src_hooks_usetasks_usetasks_4625b5f7 -->|calls| src_services_tasksync_hydratefromcloud_35b480ab
+    src_hooks_usetasks_usetasks_4625b5f7 -->|calls| src_services_tasksync_initonlinesync_e403bb45
+    src_lib_supabase_issupabaseconfigured_6d962844 -->|calls| src_lib_supabase_getsupabase_d8c82a97
+    src_lib_supabase_issupabaseconfigured_6d962844 -->|calls| src_services_tasksync_fetchremotesnapshot_eeb6a933
+    src_lib_supabase_issupabaseconfigured_6d962844 -->|calls| src_services_tasksync_flushcloudsync_32d666ad
+    src_lib_supabase_issupabaseconfigured_6d962844 -->|calls| src_services_tasksync_hydratefromcloud_35b480ab
+    src_lib_supabase_issupabaseconfigured_6d962844 -->|calls| src_services_tasksync_initonlinesync_e403bb45
+    src_lib_supabase_issupabaseconfigured_6d962844 -->|calls| src_services_tasksync_pushremotesnapshot_5e6d140b
+    src_lib_supabase_issupabaseconfigured_6d962844 -->|calls| src_services_tasksync_schedulecloudsync_8c8a51ce
+    src_lib_supabase_getsupabase_d8c82a97 -->|calls| src_services_tasksync_ensureauth_ff0e85a3
+    src_lib_supabase_getsupabase_d8c82a97 -->|calls| src_services_tasksync_fetchremotesnapshot_eeb6a933
+    src_lib_supabase_getsupabase_d8c82a97 -->|calls| src_services_tasksync_pushremotesnapshot_5e6d140b
+    src_services_tasksync_ensureauth_ff0e85a3 -->|calls| src_services_tasksync_fetchremotesnapshot_eeb6a933
+    src_services_tasksync_ensureauth_ff0e85a3 -->|calls| src_services_tasksync_pushremotesnapshot_5e6d140b
+    src_services_tasksync_fetchremotesnapshot_eeb6a933 -->|calls| src_services_tasksync_hydratefromcloud_35b480ab
+    src_services_tasksync_pushremotesnapshot_5e6d140b -->|calls| src_services_tasksync_flushcloudsync_32d666ad
+    src_services_tasksync_haspendingsync_90544dc8 -->|calls| src_services_tasksync_hydratefromcloud_35b480ab
+    %% Omitted for readability: 0 nodes, 13 edges
+    class src_services_tasksync_haspendingsync_90544dc8 function;
+    class src_services_tasksync_schedulecloudsync_8c8a51ce function;
+    class src_services_tasksync_flushcloudsync_32d666ad function;
+    class src_services_tasksync_hydratefromcloud_35b480ab function;
+    class src_services_tasksync_initonlinesync_e403bb45 function;
+    class src_services_tasksync_fetchremotesnapshot_eeb6a933 function;
+    class src_services_tasksync_pushremotesnapshot_5e6d140b function;
+    class src_services_tasksync_ensureauth_ff0e85a3 function;
+    class src_services_tasksync_resolvemergedtasks_6e8ce5ce function;
+    class src_services_tasksync_10654617 module;
+    class src_hooks_usetasks_9168f6e9 ui;
+    class src_hooks_usetasks_usetasks_4625b5f7 ui;
+    class src_hooks_usetasks_parsetasks_26e6ce1b function;
+    class src_hooks_usetasks_loadtasks_3031bfa4 function;
+    class src_hooks_usetasks_persisttasks_15c09bed function;
+    class src_lib_supabase_issupabaseconfigured_6d962844 function;
+    class src_lib_supabase_getsupabase_d8c82a97 function;
+    class src_lib_supabase_6d69975a module;
+    classDef entry fill:#422006,stroke:#fbbf24,color:#fde68a,stroke-width:1px;
+    classDef api fill:#450a0a,stroke:#f87171,color:#fee2e2,stroke-width:1px;
+    classDef async fill:#2e1065,stroke:#a78bfa,color:#ede9fe,stroke-width:1px;
+    classDef klass fill:#064e3b,stroke:#34d399,color:#d1fae5,stroke-width:1px;
+    classDef ui fill:#831843,stroke:#f472b6,color:#fce7f3,stroke-width:1px;
+    classDef module fill:#172554,stroke:#60a5fa,color:#dbeafe,stroke-width:1px;
+    classDef test fill:#3f3f46,stroke:#a1a1aa,color:#f4f4f5,stroke-width:1px;
+    classDef concept fill:#292524,stroke:#a8a29e,color:#fafaf9,stroke-dasharray:4 3;
+    classDef function fill:#0f172a,stroke:#38bdf8,color:#e0f2fe,stroke-width:1px;
+</div>
+
+<h3>Call Details</h3>
+<table class="call-table">
+<tr>
+  <th style="width:5%">#</th>
+  <th style="width:28%">Node</th>
+  <th style="width:10%">Type</th>
+  <th style="width:17%">Caller</th>
+  <th style="width:20%">Callees</th>
+  <th style="width:20%">Description</th>
+</tr>
+<tr>
+  <td>1</td>
+  <td><code>useTasks.js</code><br><small style="color:var(--muted)">src/hooks/useTasks.js</small></td>
+  <td><span class="tag tag-hook">UI</span></td>
+  <td>External entry / no inbound edge</td>
+  <td><code>flushCloudSync()</code><br><small style="color:var(--muted)">src/services/taskSync.js</small><br><code>hydrateFromCloud()</code><br><small style="color:var(--muted)">src/services/taskSync.js</small><br><code>initOnlineSync()</code><br><small style="color:var(--muted)">src/services/taskSync.js</small><br>+4 more</td>
+  <td>useTasks.js node in src/hooks/useTasks.js.</td>
+</tr>
+<tr>
+  <td>2</td>
+  <td><code>parseTasks()</code><br><small style="color:var(--muted)">src/hooks/useTasks.js</small></td>
+  <td><span class="tag tag-func">Function</span></td>
+  <td>External entry / no inbound edge</td>
+  <td><code>loadTasks()</code><br><small style="color:var(--muted)">src/hooks/useTasks.js</small><br><code>persistTasks()</code><br><small style="color:var(--muted)">src/hooks/useTasks.js</small></td>
+  <td>parseTasks() node in src/hooks/useTasks.js.</td>
+</tr>
+<tr>
+  <td>3</td>
+  <td><code>loadTasks()</code><br><small style="color:var(--muted)">src/hooks/useTasks.js</small></td>
+  <td><span class="tag tag-func">Function</span></td>
+  <td><code>parseTasks()</code><br><small style="color:var(--muted)">src/hooks/useTasks.js</small></td>
+  <td><code>useTasks()</code><br><small style="color:var(--muted)">src/hooks/useTasks.js</small></td>
+  <td>loadTasks() node in src/hooks/useTasks.js.</td>
+</tr>
+<tr>
+  <td>4</td>
+  <td><code>persistTasks()</code><br><small style="color:var(--muted)">src/hooks/useTasks.js</small></td>
+  <td><span class="tag tag-func">Function</span></td>
+  <td><code>parseTasks()</code><br><small style="color:var(--muted)">src/hooks/useTasks.js</small></td>
+  <td><code>scheduleCloudSync()</code><br><small style="color:var(--muted)">src/services/taskSync.js</small><br><code>useTasks()</code><br><small style="color:var(--muted)">src/hooks/useTasks.js</small></td>
+  <td>persistTasks() node in src/hooks/useTasks.js.</td>
+</tr>
+<tr>
+  <td>5</td>
+  <td><code>useTasks()</code><br><small style="color:var(--muted)">src/hooks/useTasks.js</small></td>
+  <td><span class="tag tag-hook">UI</span></td>
+  <td><code>loadTasks()</code><br><small style="color:var(--muted)">src/hooks/useTasks.js</small><br><code>persistTasks()</code><br><small style="color:var(--muted)">src/hooks/useTasks.js</small></td>
+  <td><code>flushCloudSync()</code><br><small style="color:var(--muted)">src/services/taskSync.js</small><br><code>hydrateFromCloud()</code><br><small style="color:var(--muted)">src/services/taskSync.js</small><br><code>initOnlineSync()</code><br><small style="color:var(--muted)">src/services/taskSync.js</small><br>+1 more</td>
+  <td>useTasks() node in src/hooks/useTasks.js.</td>
+</tr>
+<tr>
+  <td>6</td>
+  <td><code>supabase.js</code><br><small style="color:var(--muted)">src/lib/supabase.js</small></td>
+  <td><span class="tag tag-class">Module</span></td>
+  <td><code>useTasks.js</code><br><small style="color:var(--muted)">src/hooks/useTasks.js</small></td>
+  <td><code>taskSync.js</code><br><small style="color:var(--muted)">src/services/taskSync.js</small></td>
+  <td>supabase.js node in src/lib/supabase.js.</td>
+</tr>
+<tr>
+  <td>7</td>
+  <td><code>isSupabaseConfigured()</code><br><small style="color:var(--muted)">src/lib/supabase.js</small></td>
+  <td><span class="tag tag-func">Function</span></td>
+  <td><code>useTasks()</code><br><small style="color:var(--muted)">src/hooks/useTasks.js</small><br><code>useTasks.js</code><br><small style="color:var(--muted)">src/hooks/useTasks.js</small></td>
+  <td><code>fetchRemoteSnapshot()</code><br><small style="color:var(--muted)">src/services/taskSync.js</small><br><code>flushCloudSync()</code><br><small style="color:var(--muted)">src/services/taskSync.js</small><br><code>getSupabase()</code><br><small style="color:var(--muted)">src/lib/supabase.js</small><br>+5 more</td>
+  <td>Reads, resolves, or persists project configuration.</td>
+</tr>
+<tr>
+  <td>8</td>
+  <td><code>getSupabase()</code><br><small style="color:var(--muted)">src/lib/supabase.js</small></td>
+  <td><span class="tag tag-func">Function</span></td>
+  <td><code>isSupabaseConfigured()</code><br><small style="color:var(--muted)">src/lib/supabase.js</small></td>
+  <td><code>ensureAuth()</code><br><small style="color:var(--muted)">src/services/taskSync.js</small><br><code>fetchRemoteSnapshot()</code><br><small style="color:var(--muted)">src/services/taskSync.js</small><br><code>pushRemoteSnapshot()</code><br><small style="color:var(--muted)">src/services/taskSync.js</small><br>+1 more</td>
+  <td>getSupabase() node in src/lib/supabase.js.</td>
+</tr>
+<tr>
+  <td>9</td>
+  <td><code>taskSync.js</code><br><small style="color:var(--muted)">src/services/taskSync.js</small></td>
+  <td><span class="tag tag-class">Module</span></td>
+  <td><code>getSupabase()</code><br><small style="color:var(--muted)">src/lib/supabase.js</small><br><code>isSupabaseConfigured()</code><br><small style="color:var(--muted)">src/lib/supabase.js</small><br><code>supabase.js</code><br><small style="color:var(--muted)">src/lib/supabase.js</small><br>+1 more</td>
+  <td>No direct outbound edge</td>
+  <td>taskSync.js node in src/services/taskSync.js.</td>
+</tr>
+<tr>
+  <td>10</td>
+  <td><code>ensureAuth()</code><br><small style="color:var(--muted)">src/services/taskSync.js</small></td>
+  <td><span class="tag tag-func">Function</span></td>
+  <td><code>getSupabase()</code><br><small style="color:var(--muted)">src/lib/supabase.js</small></td>
+  <td><code>fetchRemoteSnapshot()</code><br><small style="color:var(--muted)">src/services/taskSync.js</small><br><code>pushRemoteSnapshot()</code><br><small style="color:var(--muted)">src/services/taskSync.js</small></td>
+  <td>ensureAuth() node in src/services/taskSync.js.</td>
+</tr>
+<tr>
+  <td>11</td>
+  <td><code>fetchRemoteSnapshot()</code><br><small style="color:var(--muted)">src/services/taskSync.js</small></td>
+  <td><span class="tag tag-func">Function</span></td>
+  <td><code>ensureAuth()</code><br><small style="color:var(--muted)">src/services/taskSync.js</small><br><code>getSupabase()</code><br><small style="color:var(--muted)">src/lib/supabase.js</small><br><code>isSupabaseConfigured()</code><br><small style="color:var(--muted)">src/lib/supabase.js</small></td>
+  <td><code>hydrateFromCloud()</code><br><small style="color:var(--muted)">src/services/taskSync.js</small></td>
+  <td>fetchRemoteSnapshot() node in src/services/taskSync.js.</td>
+</tr>
+<tr>
+  <td>12</td>
+  <td><code>pushRemoteSnapshot()</code><br><small style="color:var(--muted)">src/services/taskSync.js</small></td>
+  <td><span class="tag tag-func">Function</span></td>
+  <td><code>ensureAuth()</code><br><small style="color:var(--muted)">src/services/taskSync.js</small><br><code>getSupabase()</code><br><small style="color:var(--muted)">src/lib/supabase.js</small><br><code>isSupabaseConfigured()</code><br><small style="color:var(--muted)">src/lib/supabase.js</small></td>
+  <td><code>flushCloudSync()</code><br><small style="color:var(--muted)">src/services/taskSync.js</small></td>
+  <td>pushRemoteSnapshot() node in src/services/taskSync.js.</td>
+</tr>
+<tr>
+  <td>13</td>
+  <td><code>hasPendingSync()</code><br><small style="color:var(--muted)">src/services/taskSync.js</small></td>
+  <td><span class="tag tag-func">Function</span></td>
+  <td>External entry / no inbound edge</td>
+  <td><code>hydrateFromCloud()</code><br><small style="color:var(--muted)">src/services/taskSync.js</small><br><code>resolveMergedTasks()</code><br><small style="color:var(--muted)">src/services/taskSync.js</small></td>
+  <td>hasPendingSync() node in src/services/taskSync.js.</td>
+</tr>
+<tr>
+  <td>14</td>
+  <td><code>resolveMergedTasks()</code><br><small style="color:var(--muted)">src/services/taskSync.js</small></td>
+  <td><span class="tag tag-func">Function</span></td>
+  <td><code>hasPendingSync()</code><br><small style="color:var(--muted)">src/services/taskSync.js</small></td>
+  <td><code>hydrateFromCloud()</code><br><small style="color:var(--muted)">src/services/taskSync.js</small></td>
+  <td>resolveMergedTasks() node in src/services/taskSync.js.</td>
+</tr>
+<tr>
+  <td>15</td>
+  <td><code>hydrateFromCloud()</code><br><small style="color:var(--muted)">src/services/taskSync.js</small></td>
+  <td><span class="tag tag-func">Function</span></td>
+  <td><code>fetchRemoteSnapshot()</code><br><small style="color:var(--muted)">src/services/taskSync.js</small><br><code>hasPendingSync()</code><br><small style="color:var(--muted)">src/services/taskSync.js</small><br><code>isSupabaseConfigured()</code><br><small style="color:var(--muted)">src/lib/supabase.js</small><br>+3 more</td>
+  <td>No direct outbound edge</td>
+  <td>hydrateFromCloud() node in src/services/taskSync.js.</td>
+</tr>
+<tr>
+  <td>16</td>
+  <td><code>scheduleCloudSync()</code><br><small style="color:var(--muted)">src/services/taskSync.js</small></td>
+  <td><span class="tag tag-func">Function</span></td>
+  <td><code>isSupabaseConfigured()</code><br><small style="color:var(--muted)">src/lib/supabase.js</small><br><code>persistTasks()</code><br><small style="color:var(--muted)">src/hooks/useTasks.js</small><br><code>useTasks.js</code><br><small style="color:var(--muted)">src/hooks/useTasks.js</small></td>
+  <td><code>flushCloudSync()</code><br><small style="color:var(--muted)">src/services/taskSync.js</small></td>
+  <td>scheduleCloudSync() node in src/services/taskSync.js.</td>
+</tr>
+<tr>
+  <td>17</td>
+  <td><code>flushCloudSync()</code><br><small style="color:var(--muted)">src/services/taskSync.js</small></td>
+  <td><span class="tag tag-func">Function</span></td>
+  <td><code>isSupabaseConfigured()</code><br><small style="color:var(--muted)">src/lib/supabase.js</small><br><code>pushRemoteSnapshot()</code><br><small style="color:var(--muted)">src/services/taskSync.js</small><br><code>scheduleCloudSync()</code><br><small style="color:var(--muted)">src/services/taskSync.js</small><br>+2 more</td>
+  <td>No direct outbound edge</td>
+  <td>flushCloudSync() node in src/services/taskSync.js.</td>
+</tr>
+<tr>
+  <td>18</td>
+  <td><code>initOnlineSync()</code><br><small style="color:var(--muted)">src/services/taskSync.js</small></td>
+  <td><span class="tag tag-func">Function</span></td>
+  <td><code>isSupabaseConfigured()</code><br><small style="color:var(--muted)">src/lib/supabase.js</small><br><code>useTasks()</code><br><small style="color:var(--muted)">src/hooks/useTasks.js</small><br><code>useTasks.js</code><br><small style="color:var(--muted)">src/hooks/useTasks.js</small></td>
+  <td>No direct outbound edge</td>
+  <td>initOnlineSync() node in src/services/taskSync.js.</td>
+</tr>
+</table>
+
+<div class="grid">
+  <div class="card">
+    <h4>Key Files</h4>
+    <table style="width:100%;font-size:0.85rem;">
+      <tr><th>File</th><th>Coverage</th></tr>
+      <tr><td><code>src/services/taskSync.js</code></td><td>10 nodes</td></tr>
+<tr><td><code>src/hooks/useTasks.js</code></td><td>5 nodes</td></tr>
+<tr><td><code>src/lib/supabase.js</code></td><td>3 nodes</td></tr>
+    </table>
+  </div>
+  <div class="card">
+    <h4>Design Notes</h4>
+    <p>This section comes from graphify community clustering. Relationship summary: calls x27, contains x15, imports x7, imports x3. The diagram prioritizes high-confidence calls or usage relationships; the table keeps the broader node inventory.</p>
+  </div>
+</div>
+<hr>
+
+<!-- ====== 9. Dashboard.jsx ====== -->
+<h2 id="dashboard-jsx">9. Dashboard.jsx</h2>
+<p>Dashboard.jsx groups implementation around components, weeklyschedulerjsx, emptystatejsx, incompletetrackerjsx, mostly in src/components/WeeklyScheduler.jsx, src/components/EmptyState.jsx, src/components/IncompleteTracker.jsx. This section covers 14 nodes and 23 internal edges; the diagram shows only representative relationships to stay readable.</p>
+
+<div class="mermaid">
+%%{init: {"theme": "dark", "themeVariables": {"fontSize": "15.0px", "fontFamily": "Segoe UI, system-ui, sans-serif", "primaryColor": "#1e293b", "primaryTextColor": "#e2e8f0", "primaryBorderColor": "#38bdf8", "secondaryColor": "#0f172a", "tertiaryColor": "#334155", "lineColor": "#64748b", "textColor": "#e2e8f0"}, "flowchart": {"htmlLabels": true, "curve": "basis", "nodeSpacing": 48, "rankSpacing": 64, "padding": 14, "diagramPadding": 10, "useMaxWidth": true}}}%%
+flowchart LR
+    %% Section: Dashboard.jsx (14 nodes, 23 edges)
+    subgraph dashboard_jsx_src_components_WeeklyScheduler_jsx_de61acd7["src/components/WeeklyScheduler.jsx"]
+        src_components_weeklyscheduler_73fcc649("WeeklyScheduler.jsx")
+        src_components_weeklyscheduler_weeklyscheduler_e7d31a3e("WeeklyScheduler()<br/><small>src/components/WeeklyScheduler.jsx</small>")
+        src_components_weeklyscheduler_nextfourteendates_e5a847cd("nextFourteenDates()<br/><small>src/components/WeeklyScheduler.jsx</small>")
+        src_components_weeklyscheduler_milestonecolors_0d52f720("milestoneColors<br/><small>src/components/WeeklyScheduler.jsx</small>")
+    end
+    subgraph dashboard_jsx_src_components_EmptyState_jsx_8dc69bf0["src/components/EmptyState.jsx"]
+        src_components_emptystate_385fa31e("EmptyState.jsx")
+        src_components_emptystate_emptystate_d8fd1b52("EmptyState()<br/><small>src/components/EmptyState.jsx</small>")
+    end
+    subgraph dashboard_jsx_src_components_IncompleteTracker_j_fb200dc3["src/components/IncompleteTracker.jsx"]
+        src_components_incompletetracker_c1019692("IncompleteTracker.jsx")
+        src_components_incompletetracker_incompletetrack_1d8e0c39("IncompleteTracker()<br/><small>src/components/IncompleteTracker.jsx</small>")
+    end
+    subgraph dashboard_jsx_src_components_ProgressRing_jsx_2ec6f279["src/components/ProgressRing.jsx"]
+        src_components_progressring_b956c293("ProgressRing.jsx")
+        src_components_progressring_progressring_2215a5c5("ProgressRing()<br/><small>src/components/ProgressRing.jsx</small>")
+    end
+    subgraph dashboard_jsx_src_utils_date_js_ba197f30["src/utils/date.js"]
+        src_utils_date_formatdate_8302130b("formatDate()<br/><small>src/utils/date.js</small>")
+        src_utils_date_date_formatter_ccee5a37("DATE_FORMATTER<br/><small>src/utils/date.js</small>")
+    end
+    subgraph dashboard_jsx_src_views_Dashboard_jsx_e9d2ec32["src/views/Dashboard.jsx"]
+        src_views_dashboard_dashboard_37ecab94("Dashboard()<br/><small>src/views/Dashboard.jsx</small>")
+        src_views_dashboard_154d13a2("Dashboard.jsx")
+    end
+    src_components_incompletetracker_incompletetrack_1d8e0c39 -->|calls| src_utils_date_formatdate_8302130b
+    src_components_weeklyscheduler_nextfourteendates_e5a847cd -->|calls| src_components_weeklyscheduler_weeklyscheduler_e7d31a3e
+    src_components_weeklyscheduler_weeklyscheduler_e7d31a3e -->|calls| src_utils_date_formatdate_8302130b
+    src_utils_date_formatdate_8302130b -->|calls| src_views_dashboard_dashboard_37ecab94
+    src_components_emptystate_385fa31e -->|imports| src_views_dashboard_154d13a2
+    src_components_emptystate_emptystate_d8fd1b52 -->|imports| src_views_dashboard_154d13a2
+    src_components_incompletetracker_c1019692 -->|imports| src_utils_date_formatdate_8302130b
+    src_components_incompletetracker_c1019692 -->|imports| src_views_dashboard_154d13a2
+    src_components_incompletetracker_incompletetrack_1d8e0c39 -->|imports| src_views_dashboard_154d13a2
+    src_components_progressring_b956c293 -->|imports| src_views_dashboard_154d13a2
+    src_components_progressring_progressring_2215a5c5 -->|imports| src_views_dashboard_154d13a2
+    src_components_weeklyscheduler_73fcc649 -->|imports| src_utils_date_formatdate_8302130b
+    src_components_weeklyscheduler_73fcc649 -->|imports| src_views_dashboard_154d13a2
+    src_components_weeklyscheduler_weeklyscheduler_e7d31a3e -->|imports| src_views_dashboard_154d13a2
+    src_utils_date_formatdate_8302130b -->|imports| src_views_dashboard_154d13a2
+    class src_components_weeklyscheduler_73fcc649 ui;
+    class src_components_weeklyscheduler_weeklyscheduler_e7d31a3e ui;
+    class src_components_weeklyscheduler_nextfourteendates_e5a847cd ui;
+    class src_components_weeklyscheduler_milestonecolors_0d52f720 ui;
+    class src_components_emptystate_385fa31e ui;
+    class src_components_emptystate_emptystate_d8fd1b52 ui;
+    class src_components_incompletetracker_c1019692 ui;
+    class src_components_incompletetracker_incompletetrack_1d8e0c39 ui;
+    class src_components_progressring_b956c293 ui;
+    class src_components_progressring_progressring_2215a5c5 ui;
+    class src_utils_date_formatdate_8302130b function;
+    class src_utils_date_date_formatter_ccee5a37 klass;
+    class src_views_dashboard_dashboard_37ecab94 ui;
+    class src_views_dashboard_154d13a2 ui;
+    classDef entry fill:#422006,stroke:#fbbf24,color:#fde68a,stroke-width:1px;
+    classDef api fill:#450a0a,stroke:#f87171,color:#fee2e2,stroke-width:1px;
+    classDef async fill:#2e1065,stroke:#a78bfa,color:#ede9fe,stroke-width:1px;
+    classDef klass fill:#064e3b,stroke:#34d399,color:#d1fae5,stroke-width:1px;
+    classDef ui fill:#831843,stroke:#f472b6,color:#fce7f3,stroke-width:1px;
+    classDef module fill:#172554,stroke:#60a5fa,color:#dbeafe,stroke-width:1px;
+    classDef test fill:#3f3f46,stroke:#a1a1aa,color:#f4f4f5,stroke-width:1px;
+    classDef concept fill:#292524,stroke:#a8a29e,color:#fafaf9,stroke-dasharray:4 3;
+    classDef function fill:#0f172a,stroke:#38bdf8,color:#e0f2fe,stroke-width:1px;
+</div>
+
+<h3>Call Details</h3>
+<table class="call-table">
+<tr>
+  <th style="width:5%">#</th>
+  <th style="width:28%">Node</th>
+  <th style="width:10%">Type</th>
+  <th style="width:17%">Caller</th>
+  <th style="width:20%">Callees</th>
+  <th style="width:20%">Description</th>
+</tr>
+<tr>
+  <td>1</td>
+  <td><code>EmptyState.jsx</code><br><small style="color:var(--muted)">src/components/EmptyState.jsx</small></td>
+  <td><span class="tag tag-hook">UI</span></td>
+  <td>External entry / no inbound edge</td>
+  <td><code>Dashboard.jsx</code><br><small style="color:var(--muted)">src/views/Dashboard.jsx</small></td>
+  <td>EmptyState.jsx node in src/components/EmptyState.jsx.</td>
+</tr>
+<tr>
+  <td>2</td>
+  <td><code>EmptyState()</code><br><small style="color:var(--muted)">src/components/EmptyState.jsx</small></td>
+  <td><span class="tag tag-hook">UI</span></td>
+  <td>External entry / no inbound edge</td>
+  <td><code>Dashboard.jsx</code><br><small style="color:var(--muted)">src/views/Dashboard.jsx</small></td>
+  <td>EmptyState() node in src/components/EmptyState.jsx.</td>
+</tr>
+<tr>
+  <td>3</td>
+  <td><code>IncompleteTracker.jsx</code><br><small style="color:var(--muted)">src/components/IncompleteTracker.jsx</small></td>
+  <td><span class="tag tag-hook">UI</span></td>
+  <td>External entry / no inbound edge</td>
+  <td><code>Dashboard.jsx</code><br><small style="color:var(--muted)">src/views/Dashboard.jsx</small><br><code>formatDate()</code><br><small style="color:var(--muted)">src/utils/date.js</small></td>
+  <td>IncompleteTracker.jsx node in src/components/IncompleteTracker.jsx.</td>
+</tr>
+<tr>
+  <td>4</td>
+  <td><code>IncompleteTracker()</code><br><small style="color:var(--muted)">src/components/IncompleteTracker.jsx</small></td>
+  <td><span class="tag tag-hook">UI</span></td>
+  <td>External entry / no inbound edge</td>
+  <td><code>Dashboard.jsx</code><br><small style="color:var(--muted)">src/views/Dashboard.jsx</small><br><code>formatDate()</code><br><small style="color:var(--muted)">src/utils/date.js</small></td>
+  <td>IncompleteTracker() node in src/components/IncompleteTracker.jsx.</td>
+</tr>
+<tr>
+  <td>5</td>
+  <td><code>ProgressRing.jsx</code><br><small style="color:var(--muted)">src/components/ProgressRing.jsx</small></td>
+  <td><span class="tag tag-hook">UI</span></td>
+  <td>External entry / no inbound edge</td>
+  <td><code>Dashboard.jsx</code><br><small style="color:var(--muted)">src/views/Dashboard.jsx</small></td>
+  <td>ProgressRing.jsx node in src/components/ProgressRing.jsx.</td>
+</tr>
+<tr>
+  <td>6</td>
+  <td><code>ProgressRing()</code><br><small style="color:var(--muted)">src/components/ProgressRing.jsx</small></td>
+  <td><span class="tag tag-hook">UI</span></td>
+  <td>External entry / no inbound edge</td>
+  <td><code>Dashboard.jsx</code><br><small style="color:var(--muted)">src/views/Dashboard.jsx</small></td>
+  <td>ProgressRing() node in src/components/ProgressRing.jsx.</td>
+</tr>
+<tr>
+  <td>7</td>
+  <td><code>WeeklyScheduler.jsx</code><br><small style="color:var(--muted)">src/components/WeeklyScheduler.jsx</small></td>
+  <td><span class="tag tag-hook">UI</span></td>
+  <td>External entry / no inbound edge</td>
+  <td><code>Dashboard.jsx</code><br><small style="color:var(--muted)">src/views/Dashboard.jsx</small><br><code>formatDate()</code><br><small style="color:var(--muted)">src/utils/date.js</small></td>
+  <td>WeeklyScheduler.jsx node in src/components/WeeklyScheduler.jsx.</td>
+</tr>
+<tr>
+  <td>8</td>
+  <td><code>nextFourteenDates()</code><br><small style="color:var(--muted)">src/components/WeeklyScheduler.jsx</small></td>
+  <td><span class="tag tag-hook">UI</span></td>
+  <td>External entry / no inbound edge</td>
+  <td><code>WeeklyScheduler()</code><br><small style="color:var(--muted)">src/components/WeeklyScheduler.jsx</small></td>
+  <td>nextFourteenDates() node in src/components/WeeklyScheduler.jsx.</td>
+</tr>
+<tr>
+  <td>9</td>
+  <td><code>milestoneColors</code><br><small style="color:var(--muted)">src/components/WeeklyScheduler.jsx</small></td>
+  <td><span class="tag tag-hook">UI</span></td>
+  <td>External entry / no inbound edge</td>
+  <td>No direct outbound edge</td>
+  <td>milestoneColors node in src/components/WeeklyScheduler.jsx.</td>
+</tr>
+<tr>
+  <td>10</td>
+  <td><code>WeeklyScheduler()</code><br><small style="color:var(--muted)">src/components/WeeklyScheduler.jsx</small></td>
+  <td><span class="tag tag-hook">UI</span></td>
+  <td><code>nextFourteenDates()</code><br><small style="color:var(--muted)">src/components/WeeklyScheduler.jsx</small></td>
+  <td><code>Dashboard.jsx</code><br><small style="color:var(--muted)">src/views/Dashboard.jsx</small><br><code>formatDate()</code><br><small style="color:var(--muted)">src/utils/date.js</small></td>
+  <td>WeeklyScheduler() node in src/components/WeeklyScheduler.jsx.</td>
+</tr>
+<tr>
+  <td>11</td>
+  <td><code>DATE_FORMATTER</code><br><small style="color:var(--muted)">src/utils/date.js</small></td>
+  <td><span class="tag tag-class">Class</span></td>
+  <td>External entry / no inbound edge</td>
+  <td>No direct outbound edge</td>
+  <td>DATE_FORMATTER node in src/utils/date.js.</td>
+</tr>
+<tr>
+  <td>12</td>
+  <td><code>formatDate()</code><br><small style="color:var(--muted)">src/utils/date.js</small></td>
+  <td><span class="tag tag-func">Function</span></td>
+  <td><code>IncompleteTracker()</code><br><small style="color:var(--muted)">src/components/IncompleteTracker.jsx</small><br><code>IncompleteTracker.jsx</code><br><small style="color:var(--muted)">src/components/IncompleteTracker.jsx</small><br><code>WeeklyScheduler()</code><br><small style="color:var(--muted)">src/components/WeeklyScheduler.jsx</small><br>+1 more</td>
+  <td><code>Dashboard()</code><br><small style="color:var(--muted)">src/views/Dashboard.jsx</small><br><code>Dashboard.jsx</code><br><small style="color:var(--muted)">src/views/Dashboard.jsx</small></td>
+  <td>formatDate() node in src/utils/date.js.</td>
+</tr>
+<tr>
+  <td>13</td>
+  <td><code>Dashboard.jsx</code><br><small style="color:var(--muted)">src/views/Dashboard.jsx</small></td>
+  <td><span class="tag tag-hook">UI</span></td>
+  <td><code>EmptyState()</code><br><small style="color:var(--muted)">src/components/EmptyState.jsx</small><br><code>EmptyState.jsx</code><br><small style="color:var(--muted)">src/components/EmptyState.jsx</small><br><code>formatDate()</code><br><small style="color:var(--muted)">src/utils/date.js</small><br>+6 more</td>
+  <td>No direct outbound edge</td>
+  <td>Dashboard.jsx node in src/views/Dashboard.jsx.</td>
+</tr>
+<tr>
+  <td>14</td>
+  <td><code>Dashboard()</code><br><small style="color:var(--muted)">src/views/Dashboard.jsx</small></td>
+  <td><span class="tag tag-hook">UI</span></td>
+  <td><code>formatDate()</code><br><small style="color:var(--muted)">src/utils/date.js</small></td>
+  <td>No direct outbound edge</td>
+  <td>Dashboard() node in src/views/Dashboard.jsx.</td>
+</tr>
+</table>
+
+<div class="grid">
+  <div class="card">
+    <h4>Key Files</h4>
+    <table style="width:100%;font-size:0.85rem;">
+      <tr><th>File</th><th>Coverage</th></tr>
+      <tr><td><code>src/components/WeeklyScheduler.jsx</code></td><td>4 nodes</td></tr>
+<tr><td><code>src/components/EmptyState.jsx</code></td><td>2 nodes</td></tr>
+<tr><td><code>src/components/IncompleteTracker.jsx</code></td><td>2 nodes</td></tr>
+<tr><td><code>src/components/ProgressRing.jsx</code></td><td>2 nodes</td></tr>
+<tr><td><code>src/utils/date.js</code></td><td>2 nodes</td></tr>
+<tr><td><code>src/views/Dashboard.jsx</code></td><td>2 nodes</td></tr>
+    </table>
+  </div>
+  <div class="card">
+    <h4>Design Notes</h4>
+    <p>This section comes from graphify community clustering. Relationship summary: contains x7, imports x7, imports x4, calls x4. The diagram prioritizes high-confidence calls or usage relationships; the table keeps the broader node inventory.</p>
+  </div>
+</div>
+<hr>
+
+<!-- ====== 10. graphify.md ====== -->
+<h2 id="graphify-md">10. graphify.md</h2>
+<p>graphify.md groups implementation around graphifymd, agents, rules, graphify, mostly in .agents/rules/graphify.md. This section covers 2 nodes and 1 internal edges; the diagram shows only representative relationships to stay readable.</p>
+
+<div class="mermaid">
+%%{init: {"theme": "dark", "themeVariables": {"fontSize": "15.0px", "fontFamily": "Segoe UI, system-ui, sans-serif", "primaryColor": "#1e293b", "primaryTextColor": "#e2e8f0", "primaryBorderColor": "#38bdf8", "secondaryColor": "#0f172a", "tertiaryColor": "#334155", "lineColor": "#64748b", "textColor": "#e2e8f0"}, "flowchart": {"htmlLabels": true, "curve": "basis", "nodeSpacing": 48, "rankSpacing": 64, "padding": 14, "diagramPadding": 10, "useMaxWidth": true}}}%%
+flowchart LR
+    %% Section: graphify.md (2 nodes, 1 edges)
+    agents_rules_graphify_8193478b("graphify.md")
+    agents_rules_graphify_graphify_dd1d4f66("graphify<br/><small>.agents/rules/graphify.md</small>")
+    agents_rules_graphify_8193478b -->|contains| agents_rules_graphify_graphify_dd1d4f66
+    class agents_rules_graphify_8193478b concept;
+    class agents_rules_graphify_graphify_dd1d4f66 concept;
+    classDef entry fill:#422006,stroke:#fbbf24,color:#fde68a,stroke-width:1px;
+    classDef api fill:#450a0a,stroke:#f87171,color:#fee2e2,stroke-width:1px;
+    classDef async fill:#2e1065,stroke:#a78bfa,color:#ede9fe,stroke-width:1px;
+    classDef klass fill:#064e3b,stroke:#34d399,color:#d1fae5,stroke-width:1px;
+    classDef ui fill:#831843,stroke:#f472b6,color:#fce7f3,stroke-width:1px;
+    classDef module fill:#172554,stroke:#60a5fa,color:#dbeafe,stroke-width:1px;
+    classDef test fill:#3f3f46,stroke:#a1a1aa,color:#f4f4f5,stroke-width:1px;
+    classDef concept fill:#292524,stroke:#a8a29e,color:#fafaf9,stroke-dasharray:4 3;
+    classDef function fill:#0f172a,stroke:#38bdf8,color:#e0f2fe,stroke-width:1px;
+</div>
+
+<h3>Call Details</h3>
+<table class="call-table">
+<tr>
+  <th style="width:5%">#</th>
+  <th style="width:28%">Node</th>
+  <th style="width:10%">Type</th>
+  <th style="width:17%">Caller</th>
+  <th style="width:20%">Callees</th>
+  <th style="width:20%">Description</th>
+</tr>
+<tr>
+  <td>1</td>
+  <td><code>graphify.md</code><br><small style="color:var(--muted)">.agents/rules/graphify.md</small></td>
+  <td><span class="tag tag-func">Concept</span></td>
+  <td>External entry / no inbound edge</td>
+  <td>No direct outbound edge</td>
+  <td>Documentation node describing graphify.md.</td>
+</tr>
+<tr>
+  <td>2</td>
+  <td><code>graphify</code><br><small style="color:var(--muted)">.agents/rules/graphify.md</small></td>
+  <td><span class="tag tag-func">Concept</span></td>
+  <td>External entry / no inbound edge</td>
+  <td>No direct outbound edge</td>
+  <td>Documentation node describing graphify.</td>
+</tr>
+</table>
+
+<div class="grid">
+  <div class="card">
+    <h4>Key Files</h4>
+    <table style="width:100%;font-size:0.85rem;">
+      <tr><th>File</th><th>Coverage</th></tr>
+      <tr><td><code>.agents/rules/graphify.md</code></td><td>2 nodes</td></tr>
+    </table>
+  </div>
+  <div class="card">
+    <h4>Design Notes</h4>
+    <p>This section comes from graphify community clustering. Relationship summary: contains x1. The diagram prioritizes high-confidence calls or usage relationships; the table keeps the broader node inventory.</p>
+  </div>
+</div>
+<hr>
+
+<!-- ====== 11. graphify.md ====== -->
+<h2 id="graphify-md-2a5baa">11. graphify.md</h2>
+<p>graphify.md groups implementation around graphifymd, agents, workflows, workflow, mostly in .agents/workflows/graphify.md. This section covers 2 nodes and 1 internal edges; the diagram shows only representative relationships to stay readable.</p>
+
+<div class="mermaid">
+%%{init: {"theme": "dark", "themeVariables": {"fontSize": "15.0px", "fontFamily": "Segoe UI, system-ui, sans-serif", "primaryColor": "#1e293b", "primaryTextColor": "#e2e8f0", "primaryBorderColor": "#38bdf8", "secondaryColor": "#0f172a", "tertiaryColor": "#334155", "lineColor": "#64748b", "textColor": "#e2e8f0"}, "flowchart": {"htmlLabels": true, "curve": "basis", "nodeSpacing": 48, "rankSpacing": 64, "padding": 14, "diagramPadding": 10, "useMaxWidth": true}}}%%
+flowchart LR
+    %% Section: graphify.md (2 nodes, 1 edges)
+    agents_workflows_graphify_08a1cc26("graphify.md")
+    agents_workflows_graphify_workflow_graphify_87f5fa2b("Workflow: graphify<br/><small>.agents/workflows/graphify.md</small>")
+    agents_workflows_graphify_08a1cc26 -->|contains| agents_workflows_graphify_workflow_graphify_87f5fa2b
+    class agents_workflows_graphify_08a1cc26 concept;
+    class agents_workflows_graphify_workflow_graphify_87f5fa2b concept;
+    classDef entry fill:#422006,stroke:#fbbf24,color:#fde68a,stroke-width:1px;
+    classDef api fill:#450a0a,stroke:#f87171,color:#fee2e2,stroke-width:1px;
+    classDef async fill:#2e1065,stroke:#a78bfa,color:#ede9fe,stroke-width:1px;
+    classDef klass fill:#064e3b,stroke:#34d399,color:#d1fae5,stroke-width:1px;
+    classDef ui fill:#831843,stroke:#f472b6,color:#fce7f3,stroke-width:1px;
+    classDef module fill:#172554,stroke:#60a5fa,color:#dbeafe,stroke-width:1px;
+    classDef test fill:#3f3f46,stroke:#a1a1aa,color:#f4f4f5,stroke-width:1px;
+    classDef concept fill:#292524,stroke:#a8a29e,color:#fafaf9,stroke-dasharray:4 3;
+    classDef function fill:#0f172a,stroke:#38bdf8,color:#e0f2fe,stroke-width:1px;
+</div>
+
+<h3>Call Details</h3>
+<table class="call-table">
+<tr>
+  <th style="width:5%">#</th>
+  <th style="width:28%">Node</th>
+  <th style="width:10%">Type</th>
+  <th style="width:17%">Caller</th>
+  <th style="width:20%">Callees</th>
+  <th style="width:20%">Description</th>
+</tr>
+<tr>
+  <td>1</td>
+  <td><code>graphify.md</code><br><small style="color:var(--muted)">.agents/workflows/graphify.md</small></td>
+  <td><span class="tag tag-func">Concept</span></td>
+  <td>External entry / no inbound edge</td>
+  <td>No direct outbound edge</td>
+  <td>Documentation node describing graphify.md.</td>
+</tr>
+<tr>
+  <td>2</td>
+  <td><code>Workflow: graphify</code><br><small style="color:var(--muted)">.agents/workflows/graphify.md</small></td>
+  <td><span class="tag tag-func">Concept</span></td>
+  <td>External entry / no inbound edge</td>
+  <td>No direct outbound edge</td>
+  <td>Documentation node describing Workflow: graphify.</td>
+</tr>
+</table>
+
+<div class="grid">
+  <div class="card">
+    <h4>Key Files</h4>
+    <table style="width:100%;font-size:0.85rem;">
+      <tr><th>File</th><th>Coverage</th></tr>
+      <tr><td><code>.agents/workflows/graphify.md</code></td><td>2 nodes</td></tr>
+    </table>
+  </div>
+  <div class="card">
+    <h4>Design Notes</h4>
+    <p>This section comes from graphify community clustering. Relationship summary: contains x1. The diagram prioritizes high-confidence calls or usage relationships; the table keeps the broader node inventory.</p>
+  </div>
+</div>
+<hr>
+
+<!-- ====== 12. StatCard.jsx ====== -->
+<h2 id="statcard-jsx">12. StatCard.jsx</h2>
+<p>StatCard.jsx groups implementation around statcardjsx, components, statcard, mostly in src/components/StatCard.jsx. This section covers 2 nodes and 1 internal edges; the diagram shows only representative relationships to stay readable.</p>
+
+<div class="mermaid">
+%%{init: {"theme": "dark", "themeVariables": {"fontSize": "15.0px", "fontFamily": "Segoe UI, system-ui, sans-serif", "primaryColor": "#1e293b", "primaryTextColor": "#e2e8f0", "primaryBorderColor": "#38bdf8", "secondaryColor": "#0f172a", "tertiaryColor": "#334155", "lineColor": "#64748b", "textColor": "#e2e8f0"}, "flowchart": {"htmlLabels": true, "curve": "basis", "nodeSpacing": 48, "rankSpacing": 64, "padding": 14, "diagramPadding": 10, "useMaxWidth": true}}}%%
+flowchart LR
+    %% Section: StatCard.jsx (2 nodes, 1 edges)
+    src_components_statcard_fd46eb86("StatCard.jsx")
+    src_components_statcard_statcard_dc311a3e("StatCard()<br/><small>src/components/StatCard.jsx</small>")
+    src_components_statcard_fd46eb86 -->|contains| src_components_statcard_statcard_dc311a3e
+    class src_components_statcard_fd46eb86 ui;
+    class src_components_statcard_statcard_dc311a3e ui;
+    classDef entry fill:#422006,stroke:#fbbf24,color:#fde68a,stroke-width:1px;
+    classDef api fill:#450a0a,stroke:#f87171,color:#fee2e2,stroke-width:1px;
+    classDef async fill:#2e1065,stroke:#a78bfa,color:#ede9fe,stroke-width:1px;
+    classDef klass fill:#064e3b,stroke:#34d399,color:#d1fae5,stroke-width:1px;
+    classDef ui fill:#831843,stroke:#f472b6,color:#fce7f3,stroke-width:1px;
+    classDef module fill:#172554,stroke:#60a5fa,color:#dbeafe,stroke-width:1px;
+    classDef test fill:#3f3f46,stroke:#a1a1aa,color:#f4f4f5,stroke-width:1px;
+    classDef concept fill:#292524,stroke:#a8a29e,color:#fafaf9,stroke-dasharray:4 3;
+    classDef function fill:#0f172a,stroke:#38bdf8,color:#e0f2fe,stroke-width:1px;
+</div>
+
+<h3>Call Details</h3>
+<table class="call-table">
+<tr>
+  <th style="width:5%">#</th>
+  <th style="width:28%">Node</th>
+  <th style="width:10%">Type</th>
+  <th style="width:17%">Caller</th>
+  <th style="width:20%">Callees</th>
+  <th style="width:20%">Description</th>
+</tr>
+<tr>
+  <td>1</td>
+  <td><code>StatCard.jsx</code><br><small style="color:var(--muted)">src/components/StatCard.jsx</small></td>
+  <td><span class="tag tag-hook">UI</span></td>
+  <td>External entry / no inbound edge</td>
+  <td>No direct outbound edge</td>
+  <td>StatCard.jsx node in src/components/StatCard.jsx.</td>
+</tr>
+<tr>
+  <td>2</td>
+  <td><code>StatCard()</code><br><small style="color:var(--muted)">src/components/StatCard.jsx</small></td>
+  <td><span class="tag tag-hook">UI</span></td>
+  <td>External entry / no inbound edge</td>
+  <td>No direct outbound edge</td>
+  <td>StatCard() node in src/components/StatCard.jsx.</td>
+</tr>
+</table>
+
+<div class="grid">
+  <div class="card">
+    <h4>Key Files</h4>
+    <table style="width:100%;font-size:0.85rem;">
+      <tr><th>File</th><th>Coverage</th></tr>
+      <tr><td><code>src/components/StatCard.jsx</code></td><td>2 nodes</td></tr>
+    </table>
+  </div>
+  <div class="card">
+    <h4>Design Notes</h4>
+    <p>This section comes from graphify community clustering. Relationship summary: contains x1. The diagram prioritizes high-confidence calls or usage relationships; the table keeps the broader node inventory.</p>
+  </div>
+</div>
+<hr>
+
+<!-- ====== 13. PWA Icon 192x192 ====== -->
+<h2 id="pwa-icon-192x192">13. PWA Icon 192x192</h2>
+<p>PWA Icon 192x192 groups implementation around icon, pwa, 192x192, public, mostly in public/icons/icon-192.png. This section covers 1 nodes and 0 internal edges; the diagram shows only representative relationships to stay readable.</p>
+
+<div class="mermaid">
+%%{init: {"theme": "dark", "themeVariables": {"fontSize": "15.0px", "fontFamily": "Segoe UI, system-ui, sans-serif", "primaryColor": "#1e293b", "primaryTextColor": "#e2e8f0", "primaryBorderColor": "#38bdf8", "secondaryColor": "#0f172a", "tertiaryColor": "#334155", "lineColor": "#64748b", "textColor": "#e2e8f0"}, "flowchart": {"htmlLabels": true, "curve": "basis", "nodeSpacing": 48, "rankSpacing": 64, "padding": 14, "diagramPadding": 10, "useMaxWidth": true}}}%%
+flowchart LR
+    %% Section: PWA Icon 192x192 (1 nodes, 0 edges)
+    public_icons_icon_192_png_3f9afdcb("PWA Icon 192x192<br/><small>public/icons/icon-192.png</small>")
+    class public_icons_icon_192_png_3f9afdcb klass;
+    classDef entry fill:#422006,stroke:#fbbf24,color:#fde68a,stroke-width:1px;
+    classDef api fill:#450a0a,stroke:#f87171,color:#fee2e2,stroke-width:1px;
+    classDef async fill:#2e1065,stroke:#a78bfa,color:#ede9fe,stroke-width:1px;
+    classDef klass fill:#064e3b,stroke:#34d399,color:#d1fae5,stroke-width:1px;
+    classDef ui fill:#831843,stroke:#f472b6,color:#fce7f3,stroke-width:1px;
+    classDef module fill:#172554,stroke:#60a5fa,color:#dbeafe,stroke-width:1px;
+    classDef test fill:#3f3f46,stroke:#a1a1aa,color:#f4f4f5,stroke-width:1px;
+    classDef concept fill:#292524,stroke:#a8a29e,color:#fafaf9,stroke-dasharray:4 3;
+    classDef function fill:#0f172a,stroke:#38bdf8,color:#e0f2fe,stroke-width:1px;
+</div>
+
+<h3>Call Details</h3>
+<table class="call-table">
+<tr>
+  <th style="width:5%">#</th>
+  <th style="width:28%">Node</th>
+  <th style="width:10%">Type</th>
+  <th style="width:17%">Caller</th>
+  <th style="width:20%">Callees</th>
+  <th style="width:20%">Description</th>
+</tr>
+<tr>
+  <td>1</td>
+  <td><code>PWA Icon 192x192</code><br><small style="color:var(--muted)">public/icons/icon-192.png</small></td>
+  <td><span class="tag tag-class">Class</span></td>
+  <td>External entry / no inbound edge</td>
+  <td>No direct outbound edge</td>
+  <td>PWA Icon 192x192 node in public/icons/icon-192.png.</td>
+</tr>
+</table>
+
+<div class="grid">
+  <div class="card">
+    <h4>Key Files</h4>
+    <table style="width:100%;font-size:0.85rem;">
+      <tr><th>File</th><th>Coverage</th></tr>
+      <tr><td><code>public/icons/icon-192.png</code></td><td>1 nodes</td></tr>
+    </table>
+  </div>
+  <div class="card">
+    <h4>Design Notes</h4>
+    <p>This section comes from graphify community clustering. Relationship summary: No high-confidence call edges detected. The diagram prioritizes high-confidence calls or usage relationships; the table keeps the broader node inventory.</p>
+  </div>
+</div>
+<hr>
+
+<!-- ====== 14. PWA Icon 512x512 ====== -->
+<h2 id="pwa-icon-512x512">14. PWA Icon 512x512</h2>
+<p>PWA Icon 512x512 groups implementation around icon, pwa, 512x512, public, mostly in public/icons/icon-512.png. This section covers 1 nodes and 0 internal edges; the diagram shows only representative relationships to stay readable.</p>
+
+<div class="mermaid">
+%%{init: {"theme": "dark", "themeVariables": {"fontSize": "15.0px", "fontFamily": "Segoe UI, system-ui, sans-serif", "primaryColor": "#1e293b", "primaryTextColor": "#e2e8f0", "primaryBorderColor": "#38bdf8", "secondaryColor": "#0f172a", "tertiaryColor": "#334155", "lineColor": "#64748b", "textColor": "#e2e8f0"}, "flowchart": {"htmlLabels": true, "curve": "basis", "nodeSpacing": 48, "rankSpacing": 64, "padding": 14, "diagramPadding": 10, "useMaxWidth": true}}}%%
+flowchart LR
+    %% Section: PWA Icon 512x512 (1 nodes, 0 edges)
+    public_icons_icon_512_png_76009bda("PWA Icon 512x512<br/><small>public/icons/icon-512.png</small>")
+    class public_icons_icon_512_png_76009bda klass;
+    classDef entry fill:#422006,stroke:#fbbf24,color:#fde68a,stroke-width:1px;
+    classDef api fill:#450a0a,stroke:#f87171,color:#fee2e2,stroke-width:1px;
+    classDef async fill:#2e1065,stroke:#a78bfa,color:#ede9fe,stroke-width:1px;
+    classDef klass fill:#064e3b,stroke:#34d399,color:#d1fae5,stroke-width:1px;
+    classDef ui fill:#831843,stroke:#f472b6,color:#fce7f3,stroke-width:1px;
+    classDef module fill:#172554,stroke:#60a5fa,color:#dbeafe,stroke-width:1px;
+    classDef test fill:#3f3f46,stroke:#a1a1aa,color:#f4f4f5,stroke-width:1px;
+    classDef concept fill:#292524,stroke:#a8a29e,color:#fafaf9,stroke-dasharray:4 3;
+    classDef function fill:#0f172a,stroke:#38bdf8,color:#e0f2fe,stroke-width:1px;
+</div>
+
+<h3>Call Details</h3>
+<table class="call-table">
+<tr>
+  <th style="width:5%">#</th>
+  <th style="width:28%">Node</th>
+  <th style="width:10%">Type</th>
+  <th style="width:17%">Caller</th>
+  <th style="width:20%">Callees</th>
+  <th style="width:20%">Description</th>
+</tr>
+<tr>
+  <td>1</td>
+  <td><code>PWA Icon 512x512</code><br><small style="color:var(--muted)">public/icons/icon-512.png</small></td>
+  <td><span class="tag tag-class">Class</span></td>
+  <td>External entry / no inbound edge</td>
+  <td>No direct outbound edge</td>
+  <td>PWA Icon 512x512 node in public/icons/icon-512.png.</td>
+</tr>
+</table>
+
+<div class="grid">
+  <div class="card">
+    <h4>Key Files</h4>
+    <table style="width:100%;font-size:0.85rem;">
+      <tr><th>File</th><th>Coverage</th></tr>
+      <tr><td><code>public/icons/icon-512.png</code></td><td>1 nodes</td></tr>
+    </table>
+  </div>
+  <div class="card">
+    <h4>Design Notes</h4>
+    <p>This section comes from graphify community clustering. Relationship summary: No high-confidence call edges detected. The diagram prioritizes high-confidence calls or usage relationships; the table keeps the broader node inventory.</p>
+  </div>
+</div>
+<hr>
+
+<!-- ====== 15. Maskable PWA Icon ====== -->
+<h2 id="maskable-pwa-icon">15. Maskable PWA Icon</h2>
+<p>Maskable PWA Icon groups implementation around maskable, icon, pwa, public, mostly in public/icons/maskable-icon-512.png. This section covers 1 nodes and 0 internal edges; the diagram shows only representative relationships to stay readable.</p>
+
+<div class="mermaid">
+%%{init: {"theme": "dark", "themeVariables": {"fontSize": "15.0px", "fontFamily": "Segoe UI, system-ui, sans-serif", "primaryColor": "#1e293b", "primaryTextColor": "#e2e8f0", "primaryBorderColor": "#38bdf8", "secondaryColor": "#0f172a", "tertiaryColor": "#334155", "lineColor": "#64748b", "textColor": "#e2e8f0"}, "flowchart": {"htmlLabels": true, "curve": "basis", "nodeSpacing": 48, "rankSpacing": 64, "padding": 14, "diagramPadding": 10, "useMaxWidth": true}}}%%
+flowchart LR
+    %% Section: Maskable PWA Icon (1 nodes, 0 edges)
+    public_icons_maskable_icon_512_png_899cf4a4("Maskable PWA Icon<br/><small>public/icons/maskable-icon-512.png</small>")
+    class public_icons_maskable_icon_512_png_899cf4a4 klass;
+    classDef entry fill:#422006,stroke:#fbbf24,color:#fde68a,stroke-width:1px;
+    classDef api fill:#450a0a,stroke:#f87171,color:#fee2e2,stroke-width:1px;
+    classDef async fill:#2e1065,stroke:#a78bfa,color:#ede9fe,stroke-width:1px;
+    classDef klass fill:#064e3b,stroke:#34d399,color:#d1fae5,stroke-width:1px;
+    classDef ui fill:#831843,stroke:#f472b6,color:#fce7f3,stroke-width:1px;
+    classDef module fill:#172554,stroke:#60a5fa,color:#dbeafe,stroke-width:1px;
+    classDef test fill:#3f3f46,stroke:#a1a1aa,color:#f4f4f5,stroke-width:1px;
+    classDef concept fill:#292524,stroke:#a8a29e,color:#fafaf9,stroke-dasharray:4 3;
+    classDef function fill:#0f172a,stroke:#38bdf8,color:#e0f2fe,stroke-width:1px;
+</div>
+
+<h3>Call Details</h3>
+<table class="call-table">
+<tr>
+  <th style="width:5%">#</th>
+  <th style="width:28%">Node</th>
+  <th style="width:10%">Type</th>
+  <th style="width:17%">Caller</th>
+  <th style="width:20%">Callees</th>
+  <th style="width:20%">Description</th>
+</tr>
+<tr>
+  <td>1</td>
+  <td><code>Maskable PWA Icon</code><br><small style="color:var(--muted)">public/icons/maskable-icon-512.png</small></td>
+  <td><span class="tag tag-class">Class</span></td>
+  <td>External entry / no inbound edge</td>
+  <td>No direct outbound edge</td>
+  <td>Maskable PWA Icon node in public/icons/maskable-icon-512.png.</td>
+</tr>
+</table>
+
+<div class="grid">
+  <div class="card">
+    <h4>Key Files</h4>
+    <table style="width:100%;font-size:0.85rem;">
+      <tr><th>File</th><th>Coverage</th></tr>
+      <tr><td><code>public/icons/maskable-icon-512.png</code></td><td>1 nodes</td></tr>
+    </table>
+  </div>
+  <div class="card">
+    <h4>Design Notes</h4>
+    <p>This section comes from graphify community clustering. Relationship summary: No high-confidence call edges detected. The diagram prioritizes high-confidence calls or usage relationships; the table keeps the broader node inventory.</p>
+  </div>
+</div>
+<hr>
+
+<!-- ====== 16. Other ====== -->
+<h2 id="other">16. Other</h2>
+<p>Other groups implementation around viteconfigjs, readmemd, localstorage, persistence, mostly in README.md, vite.config.js. This section covers 3 nodes and 0 internal edges; the diagram shows only representative relationships to stay readable.</p>
+
+<div class="mermaid">
+%%{init: {"theme": "dark", "themeVariables": {"fontSize": "15.0px", "fontFamily": "Segoe UI, system-ui, sans-serif", "primaryColor": "#1e293b", "primaryTextColor": "#e2e8f0", "primaryBorderColor": "#38bdf8", "secondaryColor": "#0f172a", "tertiaryColor": "#334155", "lineColor": "#64748b", "textColor": "#e2e8f0"}, "flowchart": {"htmlLabels": true, "curve": "basis", "nodeSpacing": 48, "rankSpacing": 64, "padding": 14, "diagramPadding": 10, "useMaxWidth": true}}}%%
+flowchart LR
+    %% Section: Other (3 nodes, 0 edges)
+    subgraph other_README_md_c5f956df["README.md"]
+        localstorage_persistence_3d29ea75("LocalStorage Persistence<br/><small>README.md</small>")
+        pwa_support_7034f67c("PWA Support<br/><small>README.md</small>")
+    end
+    vite_config_433f92aa("vite.config.js")
+    class localstorage_persistence_3d29ea75 klass;
+    class pwa_support_7034f67c klass;
+    class vite_config_433f92aa module;
+    classDef entry fill:#422006,stroke:#fbbf24,color:#fde68a,stroke-width:1px;
+    classDef api fill:#450a0a,stroke:#f87171,color:#fee2e2,stroke-width:1px;
+    classDef async fill:#2e1065,stroke:#a78bfa,color:#ede9fe,stroke-width:1px;
+    classDef klass fill:#064e3b,stroke:#34d399,color:#d1fae5,stroke-width:1px;
+    classDef ui fill:#831843,stroke:#f472b6,color:#fce7f3,stroke-width:1px;
+    classDef module fill:#172554,stroke:#60a5fa,color:#dbeafe,stroke-width:1px;
+    classDef test fill:#3f3f46,stroke:#a1a1aa,color:#f4f4f5,stroke-width:1px;
+    classDef concept fill:#292524,stroke:#a8a29e,color:#fafaf9,stroke-dasharray:4 3;
+    classDef function fill:#0f172a,stroke:#38bdf8,color:#e0f2fe,stroke-width:1px;
+</div>
+
+<h3>Call Details</h3>
+<table class="call-table">
+<tr>
+  <th style="width:5%">#</th>
+  <th style="width:28%">Node</th>
+  <th style="width:10%">Type</th>
+  <th style="width:17%">Caller</th>
+  <th style="width:20%">Callees</th>
+  <th style="width:20%">Description</th>
+</tr>
+<tr>
+  <td>1</td>
+  <td><code>vite.config.js</code><br><small style="color:var(--muted)">vite.config.js</small></td>
+  <td><span class="tag tag-class">Module</span></td>
+  <td>External entry / no inbound edge</td>
+  <td>No direct outbound edge</td>
+  <td>Reads, resolves, or persists project configuration.</td>
+</tr>
+<tr>
+  <td>2</td>
+  <td><code>LocalStorage Persistence</code><br><small style="color:var(--muted)">README.md</small></td>
+  <td><span class="tag tag-class">Class</span></td>
+  <td>External entry / no inbound edge</td>
+  <td>No direct outbound edge</td>
+  <td>Supports retrieval-augmented Q&amp;A or streaming chat.</td>
+</tr>
+<tr>
+  <td>3</td>
+  <td><code>PWA Support</code><br><small style="color:var(--muted)">README.md</small></td>
+  <td><span class="tag tag-class">Class</span></td>
+  <td>External entry / no inbound edge</td>
+  <td>No direct outbound edge</td>
+  <td>PWA Support node in README.md.</td>
+</tr>
+</table>
+
+<div class="grid">
+  <div class="card">
+    <h4>Key Files</h4>
+    <table style="width:100%;font-size:0.85rem;">
+      <tr><th>File</th><th>Coverage</th></tr>
+      <tr><td><code>README.md</code></td><td>2 nodes</td></tr>
+<tr><td><code>vite.config.js</code></td><td>1 nodes</td></tr>
+    </table>
+  </div>
+  <div class="card">
+    <h4>Design Notes</h4>
+    <p>This section comes from graphify community clustering. Relationship summary: No high-confidence call edges detected. The diagram prioritizes high-confidence calls or usage relationships; the table keeps the broader node inventory.</p>
+  </div>
+</div>
+<hr>
+
+<h2 id="hyperedges">Group Relationships (Hyperedges)</h2>
+<div class="grid">
+
+  <div class="card">
+    <h4>Task Management Flow</h4>
+    <p><code>participate_in</code> — 4 participants</p>
+    <ul>
+      <li><code>src_hooks_usetasks</code></li>
+      <li><code>src_components_taskcard</code></li>
+      <li><code>src_components_taskmodal</code></li>
+      <li><code>src_utils_tasks</code></li>
+    </ul>
+  </div>
+  <div class="card">
+    <h4>PWA Assets</h4>
+    <p><code>form</code> — 4 participants</p>
+    <ul>
+      <li><code>public_icons_icon_192_png</code></li>
+      <li><code>public_icons_icon_512_png</code></li>
+      <li><code>public_icons_maskable_icon_512_png</code></li>
+      <li><code>pwa_support</code></li>
+    </ul>
+  </div>
+</div>
+<hr>
+<h2 id="stats">Project Statistics</h2>
+
+<div class="grid">
+  <div class="card">
+    <h4>Graph</h4>
+    <table style="width:100%;font-size:0.85rem;">
+      <tr><td>Nodes</td><td>189</td></tr>
+      <tr><td>Edges</td><td>398</td></tr>
+      <tr><td>Hyperedges</td><td>2</td></tr>
+      <tr><td>Communities</td><td>19</td></tr>
+      <tr><td>Documented Sections</td><td>15</td></tr>
+    </table>
+  </div>
+  <div class="card">
+    <h4>Edge Confidence</h4>
+    <table style="width:100%;font-size:0.85rem;">
+      <tr><td>EXTRACTED</td><td>391</td></tr>
+      <tr><td>INFERRED</td><td>7</td></tr>
+      <tr><td>AMBIGUOUS</td><td>0</td></tr>
+    </table>
+  </div>
+</div>
+
+<div style="text-align:center; padding:40px 0; color: var(--muted); font-size:0.9rem;">
+  <p>Daily-Planner — Architecture Documentation</p>
+  <p>Generated: 2026-07-28 17:45 UTC · graphify callflow-html</p>
+</div>
+
+</div><!-- .container -->
+
+<script>
+(function () {
+  const mermaidConfig = {
+    startOnLoad: false,
+    theme: 'dark',
+    securityLevel: 'loose',
+    flowchart: { htmlLabels: true, useMaxWidth: true },
+    themeVariables: {
+      primaryColor: '#1e293b',
+      primaryTextColor: '#e2e8f0',
+      primaryBorderColor: '#38bdf8',
+      secondaryColor: '#0f172a',
+      tertiaryColor: '#334155',
+      lineColor: '#64748b',
+      textColor: '#e2e8f0',
+    }
+  };
+
+  mermaid.initialize(mermaidConfig);
+
+  function clamp(value, min, max) {
+    return Math.min(max, Math.max(min, value));
+  }
+
+  function enhanceMermaidDiagrams() {
+    document.querySelectorAll('.mermaid').forEach((container) => {
+      if (container.dataset.zoomReady === 'true') return;
+      const svg = container.querySelector('svg');
+      if (!svg) return;
+
+      container.dataset.zoomReady = 'true';
+      container.classList.add('is-enhanced');
+
+      const viewport = document.createElement('div');
+      viewport.className = 'mermaid-viewport';
+      svg.parentNode.insertBefore(viewport, svg);
+      viewport.appendChild(svg);
+
+      const toolbar = document.createElement('div');
+      toolbar.className = 'mermaid-toolbar';
+      toolbar.innerHTML = [
+        '<button type="button" data-action="zoom-out" title="Zoom out">-</button>',
+        '<span class="zoom-level" data-role="level">100%</span>',
+        '<button type="button" data-action="zoom-in" title="Zoom in">+</button>',
+        '<button type="button" data-action="fit" title="Fit width">Fit</button>',
+        '<button type="button" data-action="reset" title="Reset view">Reset</button>'
+      ].join('');
+      container.insertBefore(toolbar, viewport);
+
+      const state = { scale: 1, x: 0, y: 0, dragging: false, startX: 0, startY: 0, originX: 0, originY: 0 };
+      const level = toolbar.querySelector('[data-role="level"]');
+
+      function applyTransform() {
+        svg.style.transform = `translate(${state.x}px, ${state.y}px) scale(${state.scale})`;
+        level.textContent = `${Math.round(state.scale * 100)}%`;
+      }
+
+      function zoomBy(delta) {
+        state.scale = clamp(state.scale + delta, 0.25, 3);
+        applyTransform();
+      }
+
+      function reset() {
+        state.scale = 1;
+        state.x = 0;
+        state.y = 0;
+        applyTransform();
+      }
+
+      function fitWidth() {
+        const rawWidth = svg.viewBox && svg.viewBox.baseVal && svg.viewBox.baseVal.width
+          ? svg.viewBox.baseVal.width
+          : svg.getBoundingClientRect().width / state.scale;
+        if (!rawWidth) {
+          reset();
+          return;
+        }
+        state.scale = clamp((viewport.clientWidth - 48) / rawWidth, 0.25, 1.4);
+        state.x = 0;
+        state.y = 0;
+        applyTransform();
+      }
+
+      toolbar.addEventListener('click', (event) => {
+        const button = event.target.closest('button[data-action]');
+        if (!button) return;
+        const action = button.dataset.action;
+        if (action === 'zoom-in') zoomBy(0.15);
+        if (action === 'zoom-out') zoomBy(-0.15);
+        if (action === 'fit') fitWidth();
+        if (action === 'reset') reset();
+      });
+
+      viewport.addEventListener('wheel', (event) => {
+        if (!event.ctrlKey && !event.metaKey) return;
+        event.preventDefault();
+        zoomBy(event.deltaY < 0 ? 0.1 : -0.1);
+      }, { passive: false });
+
+      viewport.addEventListener('pointerdown', (event) => {
+        if (event.button !== 0) return;
+        state.dragging = true;
+        state.startX = event.clientX;
+        state.startY = event.clientY;
+        state.originX = state.x;
+        state.originY = state.y;
+        viewport.classList.add('is-dragging');
+        viewport.setPointerCapture(event.pointerId);
+      });
+
+      viewport.addEventListener('pointermove', (event) => {
+        if (!state.dragging) return;
+        state.x = state.originX + event.clientX - state.startX;
+        state.y = state.originY + event.clientY - state.startY;
+        applyTransform();
+      });
+
+      function endDrag(event) {
+        if (!state.dragging) return;
+        state.dragging = false;
+        viewport.classList.remove('is-dragging');
+        if (viewport.hasPointerCapture(event.pointerId)) {
+          viewport.releasePointerCapture(event.pointerId);
+        }
+      }
+
+      viewport.addEventListener('pointerup', endDrag);
+      viewport.addEventListener('pointercancel', endDrag);
+      applyTransform();
+    });
+  }
+
+  function renderMermaid() {
+    const result = mermaid.run
+      ? mermaid.run({ querySelector: '.mermaid' })
+      : Promise.resolve();
+    Promise.resolve(result)
+      .then(enhanceMermaidDiagrams)
+      .catch((error) => {
+        console.error('Mermaid render failed:', error);
+        enhanceMermaidDiagrams();
+      });
+  }
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', renderMermaid);
+  } else {
+    renderMermaid();
+  }
+})();
+</script>
+
+</body>
+</html>
