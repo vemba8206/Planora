@@ -132,7 +132,8 @@ A backup copy is kept so corrupted data can be recovered automatically.
 
 ## Supabase Cloud Sync (optional)
 
-See **[SUPABASE_SETUP.md](./SUPABASE_SETUP.md)** for the complete guide.
+See **[SUPA  
+BASE_SETUP.md](./SUPABASE_SETUP.md)** for the complete guide.
 
 **Quick summary:**
 
