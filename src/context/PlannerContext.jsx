@@ -1,10 +1,36 @@
-import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from "react";
+/**
+ * PlannerContext.jsx
+ *
+ * Central state store for Planora.
+ *
+ * Load order:
+ *   1. LocalStorage  → instant, always available, primary source of truth
+ *   2. Supabase      → background fetch; applied only if remote is newer
+ *
+ * Save order:
+ *   1. LocalStorage  → immediate on every state change
+ *   2. Supabase      → debounced background push (non-blocking)
+ *
+ * The app is fully functional with no internet connection.
+ */
+
+import {
+  createContext,
+  useCallback,
+  useContext,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+} from "react";
 import {
   DEFAULT_SETTINGS,
   EMPTY_PLANNER,
-  fetchPlannerData,
+  fetchRemoteData,
   flushSave,
   initOnlineSync,
+  loadPlannerData,
+  persistLocally,
   resetPlannerData,
   scheduleSave,
   subscribePlannerData,
@@ -18,6 +44,8 @@ import {
 } from "../utils/tasks";
 
 const PlannerContext = createContext(null);
+
+// ─── Normalizers ──────────────────────────────────────────────────────────────
 
 function normalizeSettings(parsed) {
   return {
@@ -58,7 +86,18 @@ function normalizeTasks(rawTasks, getDayEnd) {
   return rawTasks.map((task) => createTask(task, getDayEnd));
 }
 
+// ─── Timestamp comparison ─────────────────────────────────────────────────────
+
+function isNewer(remoteAt, localAt) {
+  if (!remoteAt) return false;
+  if (!localAt) return true;
+  return new Date(remoteAt) > new Date(localAt);
+}
+
+// ─── Provider ─────────────────────────────────────────────────────────────────
+
 export function PlannerProvider({ children }) {
+  // ── State ──────────────────────────────────────────────────────────────────
   const [tasks, setTasks] = useState([]);
   const [milestones, setMilestones] = useState([]);
   const [libraryTasks, setLibraryTasks] = useState([]);
@@ -68,98 +107,172 @@ export function PlannerProvider({ children }) {
   const [isReady, setIsReady] = useState(false);
   const [loadError, setLoadError] = useState(null);
 
+  // ── Refs ───────────────────────────────────────────────────────────────────
+  // Tracks whether the last state update came from a remote source,
+  // so the cloud-sync effect can skip it (echo suppression).
   const isRemoteUpdateRef = useRef(false);
-  const dataRef = useRef({ tasks, milestones, libraryTasks, settings, theme });
 
+  // Always reflects the current state for callbacks that capture it by ref.
+  // savedAt is included so the realtime handler can compare timestamps.
+  const dataRef = useRef({ tasks, milestones, libraryTasks, settings, theme, savedAt });
+  dataRef.current = { tasks, milestones, libraryTasks, settings, theme, savedAt };
+
+  // ── Derived ────────────────────────────────────────────────────────────────
   const getDayEnd = useCallback(
     (dateKey) => settings.dayEnds[dateKey] || settings.defaultDayEnd,
     [settings],
   );
 
-  dataRef.current = { tasks, milestones, libraryTasks, settings, theme };
-
-  function applyRemoteData(data) {
+  // ── Apply a remote snapshot to local state ─────────────────────────────────
+  const applyRemoteData = useCallback((data) => {
     isRemoteUpdateRef.current = true;
     const dayEnd = (dateKey) =>
-      data.settings.dayEnds[dateKey] || data.settings.defaultDayEnd || DEFAULT_SETTINGS.defaultDayEnd;
-    setTasks(removeStaleIncompleteTasks(normalizeTasks(data.tasks, dayEnd), dayEnd));
+      data.settings?.dayEnds?.[dateKey] ||
+      data.settings?.defaultDayEnd ||
+      DEFAULT_SETTINGS.defaultDayEnd;
+
+    setTasks(
+      removeStaleIncompleteTasks(normalizeTasks(data.tasks, dayEnd), dayEnd),
+    );
     setMilestones(
-      data.milestones
+      (data.milestones || [])
         .map(normalizeMilestone)
         .filter((m) => (m.taskId || m.libraryTaskId) && m.target),
     );
-    setLibraryTasks(data.library.map(normalizeLibraryTask).filter((t) => t.title));
+    setLibraryTasks(
+      (data.library || []).map(normalizeLibraryTask).filter((t) => t.title),
+    );
     setSettings(normalizeSettings(data.settings));
     setTheme(data.theme === "light" ? "light" : "dark");
     if (data.updatedAt) setSavedAt(data.updatedAt);
-  }
+  }, []);
 
-  // Initial fetch from Supabase on page load.
+  // ── Apply a local snapshot (from localStorage) to state ───────────────────
+  const applyLocalData = useCallback(
+    (data, dayEndFn) => {
+      const de = dayEndFn || getDayEnd;
+      setTasks(
+        removeStaleIncompleteTasks(normalizeTasks(data.tasks, de), de),
+      );
+      setMilestones(
+        (data.milestones || [])
+          .map(normalizeMilestone)
+          .filter((m) => (m.taskId || m.libraryTaskId) && m.target),
+      );
+      setLibraryTasks(
+        (data.library || []).map(normalizeLibraryTask).filter((t) => t.title),
+      );
+      setSettings(normalizeSettings(data.settings));
+      setTheme(data.theme === "light" ? "light" : "dark");
+      if (data.updatedAt) setSavedAt(data.updatedAt);
+    },
+    [getDayEnd],
+  );
+
+  // ── Step 1: Load from LocalStorage immediately on mount ───────────────────
   useEffect(() => {
-    let cancelled = false;
+    const local = loadPlannerData();
+    const localDayEnd = (dateKey) =>
+      local.settings?.dayEnds?.[dateKey] ||
+      local.settings?.defaultDayEnd ||
+      DEFAULT_SETTINGS.defaultDayEnd;
 
-    fetchPlannerData()
-      .then((data) => {
-        if (cancelled) return;
-        applyRemoteData(data);
+    applyLocalData(local, localDayEnd);
+
+    // App is ready to use right after LocalStorage is loaded
+    setIsReady(true);
+
+    // Step 2: Try to merge with Supabase in the background
+    fetchRemoteData()
+      .then((remote) => {
+        if (!remote) return; // Supabase not configured or failed — no problem
+        // Only apply remote data if it is strictly newer than what we loaded locally
+        if (isNewer(remote.updatedAt, local.updatedAt)) {
+          applyRemoteData(remote);
+        }
         setLoadError(null);
       })
       .catch((err) => {
-        if (cancelled) return;
-        console.warn("[PlannerProvider] Initial load failed:", err.message);
+        // Non-critical — app is already running from LocalStorage
+        console.warn("[PlannerProvider] Background Supabase fetch failed:", err.message);
         setLoadError(err.message);
-      })
-      .finally(() => {
-        if (!cancelled) setIsReady(true);
       });
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []); // Run once on mount only
 
-    return () => {
-      cancelled = true;
-    };
-  }, []);
-
-  // Realtime subscription for cross-device sync.
+  // ── Realtime subscription for cross-device sync ───────────────────────────
   useEffect(() => {
     if (!isReady) return undefined;
-    return subscribePlannerData(applyRemoteData);
-  }, [isReady]);
+    return subscribePlannerData((remote) => {
+      // Only apply if the incoming data is newer than what we have locally.
+      // dataRef.current.savedAt reflects the most recent local save timestamp.
+      const localAt = dataRef.current.savedAt;
+      if (!localAt || isNewer(remote.updatedAt, localAt)) {
+        applyRemoteData(remote);
+      }
+    });
+  }, [isReady, applyRemoteData]);
 
-  // Push local changes to Supabase (skip echoes from realtime).
+  // ── Persist every state change to LocalStorage immediately ────────────────
+  // This runs synchronously after every state update so data is never lost.
   useEffect(() => {
     if (!isReady) return;
+
+    const snapshot = dataRef.current;
+    persistLocally(snapshot);
+  }, [tasks, milestones, libraryTasks, settings, theme, isReady]);
+
+  // ── Push to Supabase in the background (debounced) ────────────────────────
+  useEffect(() => {
+    if (!isReady) return;
+
+    // Skip echo: if this state change came from a remote update, don't push it back
     if (isRemoteUpdateRef.current) {
       isRemoteUpdateRef.current = false;
       return;
     }
 
     const snapshot = dataRef.current;
-    scheduleSave(snapshot).then((updatedAt) => {
+    scheduleSave({
+      ...snapshot,
+      library: snapshot.libraryTasks,
+    }).then((updatedAt) => {
       if (updatedAt) setSavedAt(updatedAt);
     });
   }, [tasks, milestones, libraryTasks, settings, theme, isReady]);
 
-  // Reconnect flush.
-  useEffect(() => initOnlineSync(() => dataRef.current), []);
+  // ── Reconnect flush ───────────────────────────────────────────────────────
+  useEffect(() => {
+    return initOnlineSync(() => {
+      const d = dataRef.current;
+      return { ...d, library: d.libraryTasks };
+    });
+  }, []);
 
-  // Theme DOM class.
+  // ── Theme DOM class ───────────────────────────────────────────────────────
   useEffect(() => {
     document.documentElement.classList.toggle("dark", theme === "dark");
   }, [theme]);
 
-  // Periodic task window refresh.
+  // ── Periodic task window refresh ──────────────────────────────────────────
   useEffect(() => {
     const timer = window.setInterval(() => {
       setTasks((current) => {
         const now = new Date();
-        const refreshed = current.map((task) => refreshExpiredTaskWindows(task, now, getDayEnd));
+        const refreshed = current.map((task) =>
+          refreshExpiredTaskWindows(task, now, getDayEnd),
+        );
         const next = removeStaleIncompleteTasks(refreshed, getDayEnd, now);
-        return next.length !== current.length || next.some((task, index) => task !== current[index])
+        return next.length !== current.length ||
+          next.some((task, index) => task !== current[index])
           ? next
           : current;
       });
-    }, 60000);
+    }, 60_000);
     return () => window.clearInterval(timer);
   }, [getDayEnd]);
+
+  // ─── Action callbacks ──────────────────────────────────────────────────────
 
   const addTask = useCallback(
     (values) => {
@@ -173,7 +286,9 @@ export function PlannerProvider({ children }) {
   const editTask = useCallback(
     (id, values) => {
       setTasks((current) =>
-        current.map((task) => (task.id === id ? updateTaskValues(task, values, getDayEnd) : task)),
+        current.map((task) =>
+          task.id === id ? updateTaskValues(task, values, getDayEnd) : task,
+        ),
       );
     },
     [getDayEnd],
@@ -216,9 +331,14 @@ export function PlannerProvider({ children }) {
     setMilestones((current) =>
       current
         .map((milestone) =>
-          milestone.id === id ? normalizeMilestone({ ...milestone, ...updates }) : milestone,
+          milestone.id === id
+            ? normalizeMilestone({ ...milestone, ...updates })
+            : milestone,
         )
-        .filter((milestone) => (milestone.taskId || milestone.libraryTaskId) && milestone.target),
+        .filter(
+          (milestone) =>
+            (milestone.taskId || milestone.libraryTaskId) && milestone.target,
+        ),
     );
   }, []);
 
@@ -229,7 +349,9 @@ export function PlannerProvider({ children }) {
   const toggleMilestone = useCallback((id) => {
     setMilestones((current) =>
       current.map((milestone) =>
-        milestone.id === id ? { ...milestone, completed: !milestone.completed } : milestone,
+        milestone.id === id
+          ? { ...milestone, completed: !milestone.completed }
+          : milestone,
       ),
     );
   }, []);
@@ -293,14 +415,28 @@ export function PlannerProvider({ children }) {
     setTheme((current) => (current === "dark" ? "light" : "dark"));
   }, []);
 
+  /**
+   * Reset planner:
+   * 1. Persist EMPTY_PLANNER to LocalStorage first (so refresh shows empty, not old data)
+   * 2. Set React state to empty
+   * 3. Push to Supabase in the background
+   */
   const resetPlanner = useCallback(async () => {
+    // Clear localStorage immediately so a refresh shows empty state
+    await resetPlannerData();
+
+    // Then clear React state (this triggers the cloud-sync effect,
+    // but persistLocally will write empty data which is correct)
+    isRemoteUpdateRef.current = true; // Prevent echo-push of the empty state
     setTasks([]);
     setMilestones([]);
     setLibraryTasks([]);
     setSettings(DEFAULT_SETTINGS);
-    await resetPlannerData();
+    setTheme("dark");
     setSavedAt(new Date().toISOString());
   }, []);
+
+  // ─── Context value ─────────────────────────────────────────────────────────
 
   const value = useMemo(
     () => ({

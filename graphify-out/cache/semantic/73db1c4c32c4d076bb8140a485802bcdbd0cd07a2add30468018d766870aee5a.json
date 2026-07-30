@@ -1,1 +1,0 @@
-{"nodes": [{"id": "readme", "label": "Planora README", "file_type": "document", "source_file": "README.md"}, {"id": "localstorage_persistence", "label": "LocalStorage Persistence", "file_type": "concept", "source_file": "README.md"}, {"id": "pwa_support", "label": "PWA Support", "file_type": "concept", "source_file": "README.md"}], "edges": [], "hyperedges": []}

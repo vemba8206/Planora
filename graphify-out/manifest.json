@@ -5,9 +5,9 @@
     "semantic_hash": "fe7667b7b3bde18091dd7c0ef0a2cbc9"
   },
   "src/App.jsx": {
-    "mtime": 1783965860.069775,
-    "ast_hash": "9a5bfa6c6ebf5d71e206ab54c4058aea",
-    "semantic_hash": "9a5bfa6c6ebf5d71e206ab54c4058aea"
+    "mtime": 1785386954.926559,
+    "ast_hash": "15ddc9cabb721fcdf82df2f450d2b6a9",
+    "semantic_hash": "15ddc9cabb721fcdf82df2f450d2b6a9"
   },
   "src/components/AnimatedAura.jsx": {
     "mtime": 1783451314.0699818,
@@ -70,34 +70,34 @@
     "semantic_hash": "85cbc1d8eb0ae19a2702a1c1a7cd4a2b"
   },
   "src/hooks/usePlannerSettings.js": {
-    "mtime": 1782398067.197092,
-    "ast_hash": "3817718e2fb99efd0973c149d9a86a8b",
-    "semantic_hash": "3817718e2fb99efd0973c149d9a86a8b"
+    "mtime": 1785386954.926559,
+    "ast_hash": "3b69dd8d0a6b1fdea91d4a61c5af1e09",
+    "semantic_hash": "3b69dd8d0a6b1fdea91d4a61c5af1e09"
   },
   "src/hooks/useTaskLibrary.js": {
-    "mtime": 1782398067.197092,
-    "ast_hash": "6dc2ebb5a2504e6f175ed9ff3223c53a",
-    "semantic_hash": "6dc2ebb5a2504e6f175ed9ff3223c53a"
+    "mtime": 1785386954.9324317,
+    "ast_hash": "3c97e30dd50ba5b519c6cabcf9e5f584",
+    "semantic_hash": "3c97e30dd50ba5b519c6cabcf9e5f584"
   },
   "src/hooks/useTaskMilestones.js": {
-    "mtime": 1782398067.197092,
-    "ast_hash": "df7282a1e8a29a9d8953c13308822895",
-    "semantic_hash": "df7282a1e8a29a9d8953c13308822895"
+    "mtime": 1785386954.9324317,
+    "ast_hash": "7759bb8e7be6f713cb491532f8361436",
+    "semantic_hash": "7759bb8e7be6f713cb491532f8361436"
   },
   "src/hooks/useTasks.js": {
-    "mtime": 1785260704.2329302,
-    "ast_hash": "2707c760ba5ab2d508b8b28659200744",
-    "semantic_hash": "2707c760ba5ab2d508b8b28659200744"
+    "mtime": 1785386954.926559,
+    "ast_hash": "7efb04ad3b0458b44234a7f1bfb90cd0",
+    "semantic_hash": "7efb04ad3b0458b44234a7f1bfb90cd0"
   },
   "src/hooks/useTheme.js": {
-    "mtime": 1783955551.0398943,
-    "ast_hash": "fa643dc6f1e55a9d59fdef695d3e2d24",
-    "semantic_hash": "fa643dc6f1e55a9d59fdef695d3e2d24"
+    "mtime": 1785386954.9181604,
+    "ast_hash": "4e731157bc60f2c2b66fcf6b03756014",
+    "semantic_hash": "4e731157bc60f2c2b66fcf6b03756014"
   },
   "src/main.jsx": {
-    "mtime": 1782398067.1343737,
-    "ast_hash": "80e343109a9ab21f4d1b94e837877eff",
-    "semantic_hash": "80e343109a9ab21f4d1b94e837877eff"
+    "mtime": 1785386954.9181604,
+    "ast_hash": "9532d650029bf90ff0b19b40f829321c",
+    "semantic_hash": "9532d650029bf90ff0b19b40f829321c"
   },
   "src/pwa.js": {
     "mtime": 1782398067.1392183,
@@ -130,29 +130,24 @@
     "semantic_hash": "29809eaf15e906a1d7e06fa441410806"
   },
   "src/lib/supabase.js": {
-    "mtime": 1785260679.371005,
-    "ast_hash": "a128ab1723a95a6ef31f48baed7252ab",
-    "semantic_hash": "a128ab1723a95a6ef31f48baed7252ab"
-  },
-  "src/services/taskSync.js": {
-    "mtime": 1785260679.371005,
-    "ast_hash": "0ac6650e12ec78a16837c29267a11303",
-    "semantic_hash": "0ac6650e12ec78a16837c29267a11303"
+    "mtime": 1785386954.9181604,
+    "ast_hash": "505ad0083618eaf605ffabbe30e5faa5",
+    "semantic_hash": "505ad0083618eaf605ffabbe30e5faa5"
   },
   "supabase/schema.sql": {
-    "mtime": 1785260680.1927397,
-    "ast_hash": "3e35c651f84891238bff6a5d035b5daa",
-    "semantic_hash": "3e35c651f84891238bff6a5d035b5daa"
+    "mtime": 1785390191.9968114,
+    "ast_hash": "bae900a4762d3edec146d2a022c875a6",
+    "semantic_hash": "bae900a4762d3edec146d2a022c875a6"
   },
   ".agents/rules/graphify.md": {
     "mtime": 1782843017.0973885,
     "ast_hash": "a0e4d192b9e2e17256124dbfc8e24e6a",
-    "semantic_hash": ""
+    "semantic_hash": "a0e4d192b9e2e17256124dbfc8e24e6a"
   },
   ".agents/workflows/graphify.md": {
     "mtime": 1782843017.0973885,
     "ast_hash": "637776aa6f7496d069afe7520c845c8a",
-    "semantic_hash": ""
+    "semantic_hash": "637776aa6f7496d069afe7520c845c8a"
   },
   "README.md": {
     "mtime": 1785260837.2045002,
@@ -188,5 +183,20 @@
     "mtime": 1782398067.1185963,
     "ast_hash": "d787d74d8c567239ee625f170cda2322",
     "semantic_hash": "d787d74d8c567239ee625f170cda2322"
+  },
+  "src/context/PlannerContext.jsx": {
+    "mtime": 1785390438.6525495,
+    "ast_hash": "286f683ba60ecfdafe6ac84613d48681",
+    "semantic_hash": "286f683ba60ecfdafe6ac84613d48681"
+  },
+  "src/services/plannerSync.js": {
+    "mtime": 1785390554.0935903,
+    "ast_hash": "cf22e03ebb03a937535f9d2d9db900cd",
+    "semantic_hash": "cf22e03ebb03a937535f9d2d9db900cd"
+  },
+  "src/services/localStore.js": {
+    "mtime": 1785389172.6826117,
+    "ast_hash": "06a62c98f114a891ae419c14f8b2f647",
+    "semantic_hash": "06a62c98f114a891ae419c14f8b2f647"
   }
 }

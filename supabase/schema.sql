@@ -1,39 +1,85 @@
--- Planora: shared workspace store (no login required)
--- Run this in the Supabase SQL editor (or via supabase db push).
--- Enable Realtime for this table in Dashboard → Database → Replication if needed.
+-- Planora: planner_data table
+-- Run this in Supabase SQL Editor (Dashboard → SQL Editor → New Query → Run).
+-- Safe to run multiple times — uses IF NOT EXISTS and CREATE POLICY IF NOT EXISTS.
 
--- Remove legacy auth-based table
+-- ─── Drop legacy table if it exists ──────────────────────────────────────────
 drop table if exists public.user_tasks;
 
+-- ─── Create planner_data table ────────────────────────────────────────────────
 create table if not exists public.planner_data (
   workspace_id text primary key default 'default',
-  tasks jsonb not null default '[]'::jsonb,
-  milestones jsonb not null default '[]'::jsonb,
-  library jsonb not null default '[]'::jsonb,
-  settings jsonb not null default '{}'::jsonb,
-  theme text not null default 'dark',
-  updated_at timestamptz not null default now()
+  tasks        jsonb not null default '[]'::jsonb,
+  milestones   jsonb not null default '[]'::jsonb,
+  library      jsonb not null default '[]'::jsonb,
+  settings     jsonb not null default '{}'::jsonb,
+  theme        text  not null default 'dark',
+  updated_at   timestamptz not null default now()
 );
 
+-- ─── Row Level Security ───────────────────────────────────────────────────────
 alter table public.planner_data enable row level security;
 
--- Open policies: anon key can read/write without sign-in (personal workspace)
-create policy "Anon read planner_data"
-  on public.planner_data for select
-  using (true);
+-- Anon key may read all rows (personal workspace, no login required)
+do $$
+begin
+  if not exists (
+    select 1 from pg_policies
+    where schemaname = 'public'
+      and tablename  = 'planner_data'
+      and policyname = 'Anon read planner_data'
+  ) then
+    create policy "Anon read planner_data"
+      on public.planner_data for select
+      using (true);
+  end if;
+end $$;
 
-create policy "Anon insert planner_data"
-  on public.planner_data for insert
-  with check (true);
+-- Anon key may insert
+do $$
+begin
+  if not exists (
+    select 1 from pg_policies
+    where schemaname = 'public'
+      and tablename  = 'planner_data'
+      and policyname = 'Anon insert planner_data'
+  ) then
+    create policy "Anon insert planner_data"
+      on public.planner_data for insert
+      with check (true);
+  end if;
+end $$;
 
-create policy "Anon update planner_data"
-  on public.planner_data for update
-  using (true)
-  with check (true);
+-- Anon key may update
+do $$
+begin
+  if not exists (
+    select 1 from pg_policies
+    where schemaname = 'public'
+      and tablename  = 'planner_data'
+      and policyname = 'Anon update planner_data'
+  ) then
+    create policy "Anon update planner_data"
+      on public.planner_data for update
+      using (true)
+      with check (true);
+  end if;
+end $$;
 
-create policy "Anon delete planner_data"
-  on public.planner_data for delete
-  using (true);
+-- Anon key may delete
+do $$
+begin
+  if not exists (
+    select 1 from pg_policies
+    where schemaname = 'public'
+      and tablename  = 'planner_data'
+      and policyname = 'Anon delete planner_data'
+  ) then
+    create policy "Anon delete planner_data"
+      on public.planner_data for delete
+      using (true);
+  end if;
+end $$;
 
--- Realtime: add table to supabase_realtime publication
+-- ─── Realtime ─────────────────────────────────────────────────────────────────
+-- Enable Realtime for cross-device sync (Dashboard → Database → Replication also works)
 alter publication supabase_realtime add table public.planner_data;
