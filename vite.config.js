@@ -22,8 +22,8 @@ export default defineConfig({
         short_name: "Planora",
         description:
           "A local-first daily planner for tasks, calendar planning, analytics, reminders, and daily scheduled time.",
-        theme_color: "#6366f1",
-        background_color: "#f8fafc",
+        theme_color: "#0A0A0D",
+        background_color: "#F8F7F1",
         display: "standalone",
         orientation: "portrait-primary",
         scope: "/",

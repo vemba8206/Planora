@@ -1,262 +1,179 @@
-# Planora Daily Planner
+# Planora — Personal AI Planner & Activity Tracker
 
-A **local-first** daily planner built with React 19, Vite, Tailwind CSS v4, GSAP, canvas animations, and PWA support.
-Planora runs completely offline. Supabase is an optional cloud-sync layer.
-
-→ **[Supabase Setup Guide](./SUPABASE_SETUP.md)** — create a project, apply the schema, and enable cross-device sync.
-
----
-
-## Architecture
-
-```
-User Action
-    ↓
-React State
-    ↓
-LocalStorage  ← primary source of truth (always, instant, offline-safe)
-    ↓
-Supabase      ← background sync (optional, non-blocking, debounced 800 ms)
-```
-
-- **LocalStorage is always written first.** Nothing is ever lost on refresh, network loss, or auth failure.
-- **Supabase enhances** the experience with cross-device sync. If it fails, the app continues without interruption.
-- **No login screen.** Authentication is invisible.
+Planora is a continuous, scroll-driven personal productivity application built around **four workspaces** (`Planner`, `Study`, `Health`, `History`), one **centralized AI assistant**, and **local-first persistence** with optional Supabase background sync.
 
 ---
 
 ## Features
 
-- Create, edit, delete, reorder, complete, and track progress for tasks.
-- Store title, description, date, total planned duration, work windows, priority, status, and progress.
-- Track every work window with its scheduled duration, actual minutes worked, completion checkbox, and individual progress bar.
-- Automatically calculate weighted task progress from actual time worked across all windows.
-- Set a custom planner-day boundary per date (e.g., ending at 3:00 AM for late-night sessions).
-- Close a planner day manually with `Day completed`; unfinished tasks move to incomplete tracking.
-- Dashboard scheduler for the next 10 days of dated task targets, plus productivity stats, incomplete tasks, and streaks.
-- Task-specific timeline milestones inside the dashboard.
-- Search, filters, compact sidebar, light/dark mode toggle.
-- GSAP reveal animations and a canvas aura background.
-- Installable Progressive Web App (offline shell caching, standalone mode, app icons).
-- Full offline support — the app works with no internet connection.
-- Optional Supabase cross-device sync with echo suppression and timestamp-based merge.
+- **Scroll-Driven 4-Window Architecture**: `Planner`, `Study`, `Health`, and `History` live in one continuous vertically scrolling document with a floating top navigation dock, scroll-aware active state, and theme-aware `AnimatedAura` hovering background.
+- **Dual Themes**:
+  - **Light Mode**: *Editorial Cream & Neon Lime* (`#F8F7F1`, `#000000`, `#C5FF41`, Bricolage Grotesque + Outfit + IBM Plex Mono).
+  - **Dark Mode**: *Obsidian Neon* (`#0A0A0D`, `#16161B`, `#8052FF`, `#FF1F7A`, Outfit + IBM Plex Mono).
+- **Window 1 — Planner**:
+  - Vertical hourly time-axis calendar (`06:00`–`23:00`) with Day and Week views, current-time indicator, overlap columns, drag-and-drop rescheduling, event locking, and manual CRUD.
+  - College Timetable upload (Image, PDF, CSV, XLSX) with editable preview before saving, manual class creation, and per-date holiday / cancelled class overrides.
+  - Central AI text & voice input (Web Speech API with editable transcript) that plans around fixed college classes, logs multi-category messages in one turn, and proposes schedules for confirmation.
+- **Window 2 — Study**:
+  - Genuine empty states (zero fictional presets or unsolicited problem recommendations).
+  - **DSA**: problem count, optional problem names/topics/difficulty/duration/notes, topic breakdown, and 12-week consistency heatmap.
+  - **Academics**: user-defined subjects and study session logs.
+  - **Projects**: user-defined projects, deadlines, and progress logs.
+- **Window 3 — Health**:
+  - **Food & Nutrition**: meal logs with clearly labeled estimated calories/macros, optional user-defined calorie goal, 7-day intake trend, and immediate recalculation on edit/delete.
+  - **Walking & Activity**: steps, distance (km), duration, and optional estimated calories.
+  - **Workouts**: strength/cardio/mobility logs kept separate from calorie intake.
+  - **On-Demand Suggestions**: explicit user-requested suggestions via the central AI (never auto-logged).
+- **Window 4 — History**:
+  - Date-based archive of tasks, study, projects, food, walking, and workouts, plus `Complete Day` / `Reopen` and protected `Erase All Data` in Settings.
+
+---
+
+## Technology Stack
+
+- **Frontend**: React 19, Vite 6, Tailwind CSS v4, GSAP 3, `@supabase/supabase-js`
+- **Backend**: Python 3.10+, FastAPI, Uvicorn, HTTPX, Pydantic Settings (supports Gemini, Anthropic, or OpenAI server-side)
+- **Persistence**: Browser `localStorage` (primary) + optional Supabase `planner_data` sync
 
 ---
 
 ## Project Structure
 
 ```text
-daily-planner/
-  index.html
-  package.json
-  vercel.json
-  vite.config.js
-  SUPABASE_SETUP.md          ← Supabase setup guide
-  CHANGELOG.md               ← change history
-  supabase/
-    schema.sql               ← run once in Supabase SQL Editor
-  public/
-    apple-touch-icon.png
-    favicon.svg
-    icons/
-      icon-192.png
-      icon-512.png
-      maskable-icon-512.png
-  src/
-    App.jsx                  ← root component + layout
-    main.jsx                 ← React entry point
-    index.css                ← global styles
-    pwa.js                   ← PWA registration
-    context/
-      PlannerContext.jsx     ← central state + LocalStorage + Supabase sync
-    components/
-      AnimatedAura.jsx
-      DailyTimePanel.jsx
-      EmptyState.jsx
-      Header.jsx
-      IncompleteTracker.jsx
-      ProgressRing.jsx
-      Sidebar.jsx
-      StatCard.jsx
-      TaskCard.jsx
-      TaskModal.jsx
-      Toast.jsx
-      WeeklyScheduler.jsx
-    hooks/
-      usePlannerSettings.js  ← settings slice from context
-      useTaskLibrary.js      ← library slice from context
-      useTaskMilestones.js   ← milestones slice from context
-      useTasks.js            ← tasks slice from context
-      useTheme.js            ← theme slice from context
-    lib/
-      supabase.js            ← lazy Supabase client (no-ops when unconfigured)
-    services/
-      localStore.js            ← granular LocalStorage read/write per field
-      plannerSync.js           ← orchestrates LocalStorage load + Supabase background sync
-    utils/
-      date.js                ← date helpers
-      tasks.js               ← task creation, validation, stats
-    views/
-      Dashboard.jsx          ← main planner view
+Planora/
+├── backend/
+│   ├── main.py                  # FastAPI server (/health, /api/ai/process, /api/timetable/parse)
+│   ├── requirements.txt
+│   └── .env.example
+├── docs/
+│   └── IMPLEMENTATION_STATUS.md
+├── src/
+│   ├── api/llm.ts               # Backend AI & timetable client
+│   ├── components/
+│   │   ├── Background.tsx       # Theme-aware blurred hovering balls canvas
+│   │   ├── CentralAIInput.tsx   # Text + voice AI input & proposed plan review
+│   │   ├── NavigationDock.tsx   # Floating 4-destination top dock + theme + settings
+│   │   ├── FloatingQuickInput.tsx # Floating quick-entry bar for Study/Health scroll
+│   │   ├── SettingsModal.tsx    # Timezone, calorie goal, memory, Erase All Data
+│   │   ├── TaskModal.tsx        # Add/edit event modal
+│   │   ├── TimetableModal.tsx   # Timetable upload, editable preview & manual slots
+│   │   └── Toast.tsx
+│   ├── context/
+│   │   └── PlanoraContext.tsx
+│   ├── hooks/
+│   │   ├── usePlannerSettings.ts
+│   │   ├── useTaskLibrary.ts
+│   │   ├── useTaskMilestones.ts
+│   │   ├── useTasks.ts
+│   │   └── useTheme.ts
+│   ├── services/
+│   │   ├── localStore.ts
+│   │   └── plannerSync.ts
+│   ├── utils/
+│   │   ├── date.ts
+│   │   └── tasks.ts
+│   ├── views/
+│   │   ├── SectionPlanner.tsx
+│   │   ├── SectionStudy.tsx
+│   │   ├── SectionHealth.tsx
+│   │   └── SectionHistory.tsx
+│   ├── api/
+│   │   └── llm.ts
+│   ├── types/
+│   │   └── index.ts
+│   ├── App.tsx
+│   └── main.tsx
+├── index.html
+├── package.json
+└── vite.config.ts
 ```
 
 ---
 
-## Install and Run
+## Environment Variables
 
-Requires **Node.js 20.19** or newer.
+### Frontend (`.env`)
+- `VITE_BACKEND_URL` (default: `http://localhost:8000`)
+- `VITE_SUPABASE_URL` (optional)
+- `VITE_SUPABASE_ANON_KEY` (optional)
 
-```bash
-cd daily-planner
+### Backend (`backend/.env`)
+At least one provider key is required for live AI & multimodal timetable extraction:
+- `GEMINI_API_KEY` or `GOOGLE_API_KEY` (recommended — supports text JSON mode + image/PDF timetable extraction)
+- `ANTHROPIC_API_KEY` (optional)
+- `OPENAI_API_KEY` (optional)
+- `AI_PROVIDER=auto`
+
+---
+
+## Startup Commands (Windows PowerShell)
+
+### Terminal 1 — Backend (`http://localhost:8000`)
+```powershell
+cd C:\Users\vemba\Desktop\Planora\backend
+python -m venv venv
+.\venv\Scripts\Activate.ps1
+pip install -r requirements.txt
+python main.py
+```
+
+### Terminal 2 — Frontend (`http://localhost:5173`)
+```powershell
+cd C:\Users\vemba\Desktop\Planora
 npm install
 npm run dev
 ```
 
-Open the local address printed by Vite (normally `http://localhost:5173`).
-
-Without Supabase env vars the app runs in **LocalStorage-only mode** — fully functional with no cloud dependency.
+Verify backend health at `http://localhost:8000/health`, then open `http://localhost:5173`.
 
 ---
 
-## LocalStorage Keys
+## Vercel Deployment Requirements
 
-| Key | Contents |
-|---|---|
-| `planora.planner.v2` | Full planner snapshot (tasks, milestones, library, settings, theme) |
-| `planora.planner.v2.backup` | Previous snapshot (safety backup before each write) |
+### Frontend Environment Variables (Vercel Dashboard → Settings → Environment Variables)
+| Variable | Value | Target |
+|----------|-------|--------|
+| `VITE_BACKEND_URL` | `https://your-backend.onrender.com` | All |
+| `VITE_SUPABASE_URL` | (optional) `https://xyz.supabase.co` | All |
+| `VITE_SUPABASE_ANON_KEY` | (optional) Your anon key | All |
 
-Data is written immediately on every state change and read synchronously on startup.
-A backup copy is kept so corrupted data can be recovered automatically.
+### Backend CORS for Vercel
+The backend accepts `CORS_ORIGINS` as:
+- JSON array: `["https://planora.vercel.app"]`
+- Comma-separated: `https://planora.vercel.app,https://myapp-git-main.vercel.app`
+- Wildcard: `*` (allows all origins — fine since API has no credentials)
 
----
+Vercel preview URLs follow pattern: `https://your-repo-git-main-username.vercel.app`
+Production URLs: `https://your-app.vercel.app`
 
-## Supabase Cloud Sync (optional)
-
-See **[SUPA  
-BASE_SETUP.md](./SUPABASE_SETUP.md)** for the complete guide.
-
-**Quick summary:**
-
-1. Create a Supabase project at [supabase.com/dashboard](https://supabase.com/dashboard).
-2. Run `supabase/schema.sql` in the SQL Editor.
-3. Copy Project URL + anon public key into `.env`:
-   ```env
-   VITE_SUPABASE_URL=https://your-ref.supabase.co
-   VITE_SUPABASE_ANON_KEY=eyJ...
-   VITE_PLANNER_WORKSPACE_ID=default
-   ```
-4. Restart `npm run dev`.
-
-If any env var is missing, the app silently stays in LocalStorage-only mode.
+The backend automatically matches `https://*.vercel.app` via `allow_origin_regex`.
 
 ---
 
-## How Data Flows
+## Render Deployment Requirements
 
-### On startup
+### Backend Service (via `backend/render.yaml`)
+- **Runtime**: Python 3.11
+- **Build Command**: `pip install -r requirements.txt`
+- **Start Command**: `python main.py`
+- **Port**: Binds to `0.0.0.0` on `PORT` env var (Render sets this to 10000)
 
-```
-loadPlannerData()        → reads planora.planner.v2 from LocalStorage  (instant)
-→ setIsReady(true)       → UI renders immediately
-→ fetchRemoteData()      → optional background Supabase fetch
-  → if remote is newer   → applyRemoteData() merges into state
-```
+### Backend Environment Variables (Render Dashboard → Environment)
+| Variable | Required | Notes |
+|----------|----------|-------|
+| `GEMINI_API_KEY` | Yes* | Primary provider for text + multimodal (PDF/image) |
+| `ANTHROPIC_API_KEY` | No | Alternative for text + image |
+| `OPENAI_API_KEY` | No | Alternative for text + image |
+| `AI_PROVIDER` | No | `auto` (default), `gemini`, `anthropic`, `openai` |
+| `GEMINI_MODEL` | No | Default: `gemini-2.5-flash` |
+| `CORS_ORIGINS` | Yes | JSON array: `["https://planora.vercel.app"]` or comma-separated |
 
-### On every user action
+*At least one provider key is required for AI features.
 
-```
-editTask(...)
-→ setTasks(...)          → React re-render
-→ persistLocally(...)    → writes to planora.planner.v2 (synchronous)
-→ scheduleSave(...)      → debounced Supabase upsert (800 ms, background)
-```
+### render.yaml
+A `render.yaml` file is included at `backend/render.yaml` for Blueprint-style deployment. Connect the repository to Render, select the Blueprint, and it will provision the web service with the correct build/start commands and environment variable slots (secrets marked `sync: false` for you to fill in the dashboard).
 
-### On reconnect (offline → online)
+## Known Limitations
 
-```
-window online event
-→ flushSave(currentData) → immediate Supabase push of latest LocalStorage snapshot
-```
-
----
-
-## Deploy to Vercel
-
-`vercel.json` is pre-configured with the SPA rewrite, build commands, and PWA-friendly headers.
-
-### Push to GitHub
-
-```bash
-git init
-git add .
-git commit -m "Deploy Planora"
-git branch -M main
-git remote add origin https://github.com/YOUR_USERNAME/YOUR_REPO.git
-git push -u origin main
-```
-
-### Import into Vercel
-
-1. Go to [vercel.com](https://vercel.com) and sign in with GitHub.
-2. Click **Add New → Project** and select your repository.
-3. Choose the **Vite** framework preset.
-4. Add environment variables (if using Supabase):
-   - `VITE_SUPABASE_URL`
-   - `VITE_SUPABASE_ANON_KEY`
-   - `VITE_PLANNER_WORKSPACE_ID` (optional, defaults to `default`)
-5. Click **Deploy**.
-
-### Redeploy
-
-```bash
-git add .
-git commit -m "Update planner"
-git push
-```
-
-Vercel detects the push and deploys automatically.
-
----
-
-## Production Build
-
-```bash
-npm run build
-npm run preview
-```
-
-The optimized PWA is output to `dist/` including `manifest.json`, service worker, and icons.
-
----
-
-## Install as Desktop App (Chrome)
-
-1. Open the app URL (preview or deployed).
-2. Click the install icon in the address bar, or open the three-dot menu → **Install Planora**.
-3. Confirm. Planora opens in standalone mode.
-
-The service worker caches the app shell so the interface loads offline. Task data is always in LocalStorage.
-
----
-
-## PWA Configuration
-
-Configured in `vite.config.js` using `vite-plugin-pwa`. During `npm run build`, the plugin:
-
-- Generates `dist/manifest.json`.
-- Registers a service worker (Workbox).
-- Precaches HTML, CSS, JS, JSON, SVG, and PNG assets.
-
----
-
-## Troubleshooting
-
-| Symptom | Likely cause | Fix |
-|---|---|---|
-| Tasks missing after refresh | Old LocalStorage key format | Clear `planora.*` keys in DevTools → Application → Storage |
-| No cloud sync | Missing `.env` variables | Add both vars, restart `npm run dev` |
-| No Supabase requests in Network tab | Env vars not loaded | File must be `.env` at project root; restart dev server |
-| Schema error in SQL Editor | Running partial schema | Copy the entire `supabase/schema.sql` and re-run |
-| `relation "planner_data" does not exist` | Step 2 skipped | Run `supabase/schema.sql` |
-| Tasks don't match on a second device | Different `VITE_PLANNER_WORKSPACE_ID` | Set the same value in `.env` on both devices |
-| Deployed site doesn't sync | Vercel env vars missing | Add vars in Vercel Settings → Environment Variables, then redeploy |
+- Speech-to-text uses the browser's Web Speech API (`SpeechRecognition` / `webkitSpeechRecognition`), which is supported in Chromium/Edge and unavailable in browsers without Web Speech support (a clear fallback message is shown).
+- Multimodal PDF/image timetable extraction requires `GEMINI_API_KEY` / `GOOGLE_API_KEY` or `ANTHROPIC_API_KEY` on the backend; CSV and `.xlsx` spreadsheets work with any configured provider.

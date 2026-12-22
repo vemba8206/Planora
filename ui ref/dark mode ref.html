@@ -1,0 +1,272 @@
+<!DOCTYPE html><html lang="en" class="dark"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Concept: Obsidian Neon — Planora Today</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          colors: {
+            obsidian: '#0A0A0D',
+            graphite: '#101012',
+            'charcoal-elevated': '#16161B',
+            'bone-white': '#FFFFFF',
+            'silver-mist': '#CFCFD8',
+            'muted-gray': '#9A9A9A',
+            'electric-iris': '#8052FF',
+            'neon-pink': '#FF1F7A',
+            'vibrant-pink': '#FF4691',
+            'soft-pink': '#FF8FBB',
+            'amber-spark': '#FFB829',
+            'outline-dark': '#26262E',
+          },
+          fontFamily: {
+            sans: ['"Outfit"', 'sans-serif'],
+            mono: ['"IBM Plex Mono"', 'monospace'],
+          },
+        },
+      },
+    };
+  </script>
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&amp;family=Outfit:wght@300;400;500;600&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; overflow: hidden; white-space: nowrap; vertical-align: middle; }
+    [hidden] { display: none !important; }
+  </style>
+</head>
+<body class="bg-obsidian text-bone-white font-sans antialiased selection:bg-neon-pink selection:text-bone-white">
+
+  <div class="min-h-[1024px] flex flex-col bg-obsidian relative overflow-x-hidden" data-stitch-vh="min-h-[1024px]===min-h-screen">
+    <!-- Selective Neon Pink + Violet Luminous Glow (99grit) -->
+    <div class="pointer-events-none fixed inset-x-0 top-0 h-80 opacity-35" style="background: radial-gradient(circle at 20% 0%, rgba(255,31,122,0.18), transparent 45%), radial-gradient(circle at 80% 10%, rgba(128,82,255,0.22), transparent 50%);" aria-hidden="true"></div>
+
+    <!-- Top Utility Header -->
+    <header class="relative z-20 max-w-7xl w-full mx-auto px-6 pt-5 pb-3 flex items-center justify-between gap-4">
+      <a href="#today" class="flex items-center gap-2.5 shrink-0">
+        <div class="w-7 h-7 rounded-xl bg-neon-pink flex items-center justify-center shadow-[0_0_16px_rgba(255,31,122,0.45)]">
+          <span class="material-symbols-outlined text-sm text-bone-white" aria-hidden="true">bolt</span>
+        </div>
+        <span class="text-base font-semibold tracking-tight text-bone-white">Planora</span>
+      </a>
+
+      <div class="flex items-center gap-2.5">
+        <button type="button" class="hidden md:inline-flex items-center gap-3 bg-graphite border border-outline-dark rounded-full px-4 py-1.5 text-xs text-silver-mist hover:border-neon-pink transition-colors">
+          <span class="material-symbols-outlined text-sm text-neon-pink" aria-hidden="true">search</span>
+          <span>Jump to task, DSA, or log...</span>
+          <kbd class="font-mono text-xs px-1.5 py-0.5 rounded bg-charcoal-elevated text-silver-mist">⌘K</kbd>
+        </button>
+        <button type="button" aria-label="Notifications" class="relative w-9 h-9 rounded-full bg-graphite border border-outline-dark flex items-center justify-center text-silver-mist hover:text-bone-white">
+          <span class="material-symbols-outlined text-base" aria-hidden="true">notifications</span>
+          <span class="absolute top-2 right-2 w-1.5 h-1.5 rounded-full bg-neon-pink" aria-hidden="true"></span>
+        </button>
+        <button type="button" aria-label="Switch theme" class="w-9 h-9 rounded-full bg-graphite border border-outline-dark flex items-center justify-center text-silver-mist hover:text-bone-white">
+          <span class="material-symbols-outlined text-base" aria-hidden="true">light_mode</span>
+        </button>
+        <div class="w-9 h-9 rounded-full bg-charcoal-elevated border border-outline-dark flex items-center justify-center font-mono text-xs text-bone-white">AM</div>
+      </div>
+    </header>
+
+    <!-- Floating Rounded Navigation Dock (99grit Pill + Inset Highlight) -->
+    <nav aria-label="Primary Navigation" class="sticky top-3 z-30 max-w-7xl w-full mx-auto px-6 pb-4">
+      <div class="bg-graphite border border-outline-dark rounded-full px-2 py-1.5 flex items-center gap-1 overflow-x-auto shadow-[inset_0_1px_0_0_rgba(255,255,255,0.1)]">
+        <a href="#today" aria-current="page" class="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-electric-iris text-bone-white text-xs font-medium whitespace-nowrap shrink-0 shadow-[0_0_14px_rgba(128,82,255,0.4)]">
+          <span class="material-symbols-outlined text-sm" style="font-variation-settings: &#39;FILL&#39; 1;" aria-hidden="true">today</span>
+          <span>Today</span>
+        </a>
+        <a href="#ai" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-silver-mist hover:text-bone-white hover:bg-charcoal-elevated text-xs whitespace-nowrap shrink-0">
+          <span class="material-symbols-outlined text-sm text-soft-pink" aria-hidden="true">auto_awesome</span>
+          <span>AI Assistant</span>
+        </a>
+        <a href="#calendar" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-silver-mist hover:text-bone-white hover:bg-charcoal-elevated text-xs whitespace-nowrap shrink-0">
+          <span class="material-symbols-outlined text-sm" aria-hidden="true">calendar_month</span>
+          <span>Calendar</span>
+        </a>
+        <a href="#tasks" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-silver-mist hover:text-bone-white hover:bg-charcoal-elevated text-xs whitespace-nowrap shrink-0">
+          <span class="material-symbols-outlined text-sm" aria-hidden="true">check_circle</span>
+          <span>Tasks</span>
+        </a>
+        <a href="#academics" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-silver-mist hover:text-bone-white hover:bg-charcoal-elevated text-xs whitespace-nowrap shrink-0">
+          <span class="material-symbols-outlined text-sm" aria-hidden="true">school</span>
+          <span>Academics</span>
+        </a>
+        <a href="#dsa" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-silver-mist hover:text-bone-white hover:bg-charcoal-elevated text-xs whitespace-nowrap shrink-0">
+          <span class="material-symbols-outlined text-sm" aria-hidden="true">code</span>
+          <span>DSA</span>
+        </a>
+        <a href="#nutrition" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-silver-mist hover:text-bone-white hover:bg-charcoal-elevated text-xs whitespace-nowrap shrink-0">
+          <span class="material-symbols-outlined text-sm" aria-hidden="true">restaurant</span>
+          <span>Nutrition</span>
+        </a>
+        <a href="#fitness" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-silver-mist hover:text-bone-white hover:bg-charcoal-elevated text-xs whitespace-nowrap shrink-0">
+          <span class="material-symbols-outlined text-sm text-neon-pink" aria-hidden="true">fitness_center</span>
+          <span>Fitness</span>
+        </a>
+        <a href="#projects" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-silver-mist hover:text-bone-white hover:bg-charcoal-elevated text-xs whitespace-nowrap shrink-0">
+          <span class="material-symbols-outlined text-sm" aria-hidden="true">folder_open</span>
+          <span>Projects</span>
+        </a>
+        <a href="#goals" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-silver-mist hover:text-bone-white hover:bg-charcoal-elevated text-xs whitespace-nowrap shrink-0">
+          <span class="material-symbols-outlined text-sm" aria-hidden="true">track_changes</span>
+          <span>Goals</span>
+        </a>
+        <a href="#insights" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-silver-mist hover:text-bone-white hover:bg-charcoal-elevated text-xs whitespace-nowrap shrink-0">
+          <span class="material-symbols-outlined text-sm" aria-hidden="true">insights</span>
+          <span>Insights</span>
+        </a>
+        <button type="button" class="ml-auto inline-flex items-center gap-1 px-3 py-1.5 rounded-full text-muted-gray hover:text-bone-white text-xs whitespace-nowrap shrink-0">
+          <span>More</span>
+          <span class="material-symbols-outlined text-sm" aria-hidden="true">expand_more</span>
+        </button>
+      </div>
+    </nav>
+
+    <!-- Main Content -->
+    <main class="relative z-10 max-w-7xl w-full mx-auto px-6 py-6 flex flex-col gap-8">
+
+      <!-- Hero Card with Luminous Orbital AI Orb -->
+      <section class="bg-graphite border border-outline-dark rounded-3xl p-6 md:p-8 shadow-[inset_0_1px_0_0_rgba(255,255,255,0.1)] grid grid-cols-1 lg:grid-cols-12 gap-6 items-center">
+        <div class="lg:col-span-8 flex flex-col gap-4">
+          <div class="flex flex-wrap items-center gap-3">
+            <span class="px-2.5 py-0.5 rounded-full bg-neon-pink text-obsidian font-mono text-xs font-semibold">LIVE · 09:42 AM</span>
+            <span class="font-mono text-xs text-silver-mist">Tue, Dec 15 · 56% Energy Reserve</span>
+          </div>
+          <h1 class="text-3xl md:text-4xl font-normal tracking-tight text-bone-white">
+            Ready to own Tuesday, Aarav?
+          </h1>
+          <p class="text-base font-light text-silver-mist max-w-2xl">
+            Your OS lecture is active now. You have 2 Graph problems and an Upper Body Push session queued—tell me if anything shifts.
+          </p>
+          <form class="bg-obsidian border border-outline-dark focus-within:border-neon-pink rounded-2xl p-2 flex items-center gap-2 transition-colors">
+            <span class="material-symbols-outlined text-neon-pink pl-2" aria-hidden="true">auto_awesome</span>
+            <input type="text" placeholder="Tell Planora what you want to accomplish or reschedule..." class="flex-1 bg-transparent border-0 text-sm text-bone-white placeholder:text-muted-gray focus:ring-0">
+            <button type="button" aria-label="Attach" class="w-9 h-9 rounded-xl text-silver-mist hover:text-bone-white flex items-center justify-center shrink-0">
+              <span class="material-symbols-outlined text-base" aria-hidden="true">attach_file</span>
+            </button>
+            <button type="button" aria-label="Voice" class="w-9 h-9 rounded-xl text-silver-mist hover:text-bone-white flex items-center justify-center shrink-0">
+              <span class="material-symbols-outlined text-base" aria-hidden="true">mic</span>
+            </button>
+            <button type="submit" class="bg-electric-iris text-bone-white rounded-xl px-4 py-2 text-xs font-medium whitespace-nowrap shrink-0 hover:opacity-90">
+              Send
+            </button>
+          </form>
+        </div>
+
+        <!-- Luminous Orbital AI Orb -->
+        <div class="lg:col-span-4 flex flex-col items-center justify-center gap-3">
+          <div class="relative w-44 h-44 rounded-full flex items-center justify-center border border-outline-dark bg-obsidian shadow-[0_0_40px_-8px_rgba(255,31,122,0.45)]">
+            <svg width="140" height="140" viewBox="0 0 140 140" fill="none" aria-hidden="true">
+              <circle cx="70" cy="70" r="56" stroke="#8052FF" stroke-opacity="0.4" stroke-dasharray="4 6"></circle>
+              <circle cx="70" cy="70" r="38" stroke="#FF1F7A" stroke-opacity="0.6" stroke-dasharray="2 4"></circle>
+              <circle cx="70" cy="70" r="18" fill="#8052FF" fill-opacity="0.25" stroke="#FF8FBB"></circle>
+              <circle cx="114" cy="40" r="3" fill="#FF1F7A"></circle>
+              <circle cx="28" cy="92" r="2.5" fill="#8052FF"></circle>
+              <circle cx="90" cy="116" r="2.5" fill="#FFB829"></circle>
+            </svg>
+          </div>
+          <span class="font-mono text-xs text-soft-pink">Planora Agent · Ready</span>
+        </div>
+      </section>
+
+      <!-- Timeline + Bento Grid -->
+      <section class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+        <div class="lg:col-span-8 flex flex-col gap-3">
+          <div class="flex items-center justify-between">
+            <h2 class="text-lg font-medium text-bone-white">Daily Timeline</h2>
+            <span class="font-mono text-xs text-silver-mist">6 active blocks</span>
+          </div>
+
+          <!-- Active Lecture -->
+          <article class="bg-graphite border border-electric-iris rounded-2xl p-4 flex items-center justify-between gap-4 shadow-[inset_0_1px_0_0_rgba(255,255,255,0.1)]">
+            <div class="flex items-center gap-3">
+              <span class="w-2.5 h-2.5 rounded-full bg-electric-iris shrink-0"></span>
+              <div>
+                <div class="flex items-center gap-2 font-mono text-xs text-silver-mist">
+                  <span>09:00 – 10:30</span>
+                  <span class="text-bone-white">FIXED · NOW</span>
+                </div>
+                <h3 class="text-sm font-medium text-bone-white">CS-301: Operating Systems Lecture · LHC-204</h3>
+              </div>
+            </div>
+            <button type="button" class="px-3 py-1.5 rounded-full bg-charcoal-elevated border border-outline-dark text-xs text-bone-white whitespace-nowrap shrink-0">Attend</button>
+          </article>
+
+          <!-- Deadline -->
+          <article class="bg-graphite border border-outline-dark rounded-2xl p-4 flex items-center justify-between gap-4">
+            <div class="flex items-center gap-3">
+              <button type="button" aria-label="Complete DBMS" class="w-5 h-5 rounded-full border border-silver-mist shrink-0"></button>
+              <div>
+                <div class="flex items-center gap-2 font-mono text-xs">
+                  <span class="text-silver-mist">11:15 – 12:45</span>
+                  <span class="text-amber-spark">DUE 23:59</span>
+                </div>
+                <h3 class="text-sm text-bone-white">DBMS Assignment 4: B+ Tree Indexing</h3>
+              </div>
+            </div>
+            <button type="button" class="px-3 py-1 rounded-full border border-outline-dark text-xs text-silver-mist whitespace-nowrap shrink-0">Reschedule</button>
+          </article>
+
+          <!-- DSA -->
+          <article class="bg-graphite border border-outline-dark rounded-2xl p-4 flex items-center justify-between gap-4">
+            <div class="flex items-center gap-3">
+              <button type="button" aria-label="Complete DSA" class="w-5 h-5 rounded-full border border-silver-mist shrink-0"></button>
+              <div>
+                <div class="flex items-center gap-2 font-mono text-xs text-silver-mist">
+                  <span>04:00 – 05:15</span>
+                  <span class="text-bone-white">DSA · FLEXIBLE</span>
+                </div>
+                <h3 class="text-sm text-bone-white">NeetCode Graphs: Course Schedule II &amp; Pacific Atlantic</h3>
+              </div>
+            </div>
+            <button type="button" class="px-3 py-1 rounded-full border border-outline-dark text-xs text-silver-mist whitespace-nowrap shrink-0">Postpone</button>
+          </article>
+
+          <!-- Fitness with Electric Pink Accent -->
+          <article class="bg-graphite border border-neon-pink rounded-2xl p-4 flex items-center justify-between gap-4 shadow-[0_0_24px_-12px_rgba(255,31,122,0.5)]">
+            <div class="flex items-center gap-3">
+              <button type="button" aria-label="Complete Workout" class="w-5 h-5 rounded-full border border-neon-pink shrink-0"></button>
+              <div>
+                <div class="flex items-center gap-2 font-mono text-xs">
+                  <span class="text-silver-mist">06:00 – 06:50</span>
+                  <span class="text-soft-pink">FITNESS · ~310 KCAL EST.</span>
+                </div>
+                <h3 class="text-sm text-bone-white">Upper Body Push — Bench 4×8, OHP 3×10</h3>
+              </div>
+            </div>
+            <button type="button" class="px-3 py-1 rounded-full bg-neon-pink text-obsidian text-xs font-semibold whitespace-nowrap shrink-0">Log Workout</button>
+          </article>
+        </div>
+
+        <!-- Bento Right Column -->
+        <div class="lg:col-span-4 flex flex-col gap-4">
+          <article class="bg-graphite border border-outline-dark rounded-2xl p-5 flex flex-col gap-3 shadow-[inset_0_1px_0_0_rgba(255,255,255,0.1)]">
+            <span class="font-mono text-xs uppercase tracking-wider text-soft-pink">Workout &amp; Nutrition</span>
+            <div class="flex items-center justify-between">
+              <span class="text-sm text-silver-mist">Calories (est.)</span>
+              <span class="font-mono text-sm text-bone-white">420 / 2,200</span>
+            </div>
+            <div class="w-full h-2 rounded-full bg-obsidian overflow-hidden">
+              <div class="h-full bg-neon-pink rounded-full" style="width: 19%;"></div>
+            </div>
+            <span class="font-mono text-xs text-muted-gray">28g / 130g Protein · Push Day</span>
+          </article>
+
+          <article class="bg-graphite border border-outline-dark rounded-2xl p-5 flex flex-col gap-3">
+            <span class="font-mono text-xs uppercase tracking-wider text-silver-mist">DSA Velocity</span>
+            <div class="flex items-baseline justify-between">
+              <span class="text-2xl font-medium font-mono text-bone-white">68 / 150</span>
+              <span class="font-mono text-xs text-soft-pink">14d streak</span>
+            </div>
+            <div class="w-full h-2 rounded-full bg-obsidian overflow-hidden">
+              <div class="h-full bg-electric-iris rounded-full" style="width: 45%;"></div>
+            </div>
+          </article>
+        </div>
+      </section>
+    </main>
+  </div>
+
+
+</body></html>

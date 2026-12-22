@@ -2,84 +2,431 @@
 
 @custom-variant dark (&:where(.dark, .dark *));
 
-@theme {
-  --font-sans: Inter, "Segoe UI", Arial, sans-serif;
-}
-
 @layer base {
+  :root {
+    /* ========================================================================
+       Light mode — Editorial Cream & Neon Lime (ui ref/light mode ref.html)
+       ======================================================================== */
+    --bg-main: #F8F7F1;
+    --bg-panel: #EFEDE4;
+    --bg-surface: #FFFFFF;
+    --bg-elevated: #FFFFFF;
+    --bg-sand: #E2DFCE;
+    --bg-dark-panel: #000000;
+    --bg-dark-inner: #101012;
+
+    --text-primary: #000000;
+    --text-secondary: #101012;
+    --text-muted: #52504A;
+    --text-inverse: #F8F7F1;
+    --text-on-accent: #000000;
+
+    --brand-lime: #C5FF41;
+    --brand-lime-green: #9BE067;
+    --brand-amber: #F9B830;
+    --brand-pink: #FF4691;
+    --brand-violet: #8052FF;
+
+    --accent-primary: #C5FF41;
+    --accent-primary-text: #000000;
+    --accent-secondary: #000000;
+
+    --border-color: #000000;
+    --border-subtle: rgba(0, 0, 0, 0.16);
+    --divider-color: #000000;
+
+    --particle-1: #C5FF41;
+    --particle-2: #8052FF;
+    --particle-3: #F9B830;
+    --particle-4: #FF4691;
+    --particle-5: #9BE067;
+
+    --card-border-width: 2px;
+    --card-shadow: 4px 4px 0px #000000;
+    --card-shadow-accent: 4px 4px 0px #C5FF41;
+    --card-sheen: none;
+
+    --nav-bg: #000000;
+    --nav-border: #000000;
+    --nav-active-bg: #C5FF41;
+    --nav-active-text: #000000;
+    --nav-text: #F8F7F1;
+    --nav-hover-bg: #101012;
+
+    --btn-primary-bg: #C5FF41;
+    --btn-primary-text: #000000;
+    --btn-primary-hover: #9BE067;
+    --btn-primary-border: #000000;
+
+    --input-bg: #FFFFFF;
+    --input-border: #000000;
+    --input-focus: #C5FF41;
+
+    --scrollbar-track: #EFEDE4;
+    --scrollbar-thumb: #C8C4B0;
+
+    --font-display: "Bricolage Grotesque", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    --font-sans: "Outfit", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    --font-mono: "IBM Plex Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+
+    --max-width: 1360px;
+  }
+
+  .dark {
+    /* ========================================================================
+       Dark mode — Obsidian Neon (ui ref/dark mode ref.html)
+       ======================================================================== */
+    --bg-main: #0A0A0D;
+    --bg-panel: #101012;
+    --bg-surface: #16161B;
+    --bg-elevated: #16161B;
+    --bg-sand: #1C1C23;
+    --bg-dark-panel: #101012;
+    --bg-dark-inner: #0A0A0D;
+
+    --text-primary: #FFFFFF;
+    --text-secondary: #CFCFD8;
+    --text-muted: #9A9A9A;
+    --text-inverse: #0A0A0D;
+    --text-on-accent: #FFFFFF;
+
+    --brand-violet: #8052FF;
+    --brand-neon-pink: #FF1F7A;
+    --brand-pink: #FF4691;
+    --brand-soft-pink: #FF8FBB;
+    --brand-amber: #FFB829;
+    --brand-lime: #9BE067;
+    --brand-lime-green: #9BE067;
+
+    --accent-primary: #8052FF;
+    --accent-primary-text: #FFFFFF;
+    --accent-secondary: #FF1F7A;
+
+    --border-color: #26262E;
+    --border-subtle: #26262E;
+    --divider-color: #26262E;
+
+    --particle-1: #FF1F7A;
+    --particle-2: #8052FF;
+    --particle-3: #FF4691;
+    --particle-4: #FFB829;
+    --particle-5: #4C1D95;
+
+    --card-border-width: 1px;
+    --card-shadow: 0 12px 32px -12px rgba(0, 0, 0, 0.7);
+    --card-shadow-accent: 0 0 36px -10px rgba(255, 31, 122, 0.35);
+    --card-sheen: inset 0 1px 0 0 rgba(255, 255, 255, 0.08);
+
+    --nav-bg: #101012;
+    --nav-border: #26262E;
+    --nav-active-bg: #8052FF;
+    --nav-active-text: #FFFFFF;
+    --nav-text: #CFCFD8;
+    --nav-hover-bg: #16161B;
+
+    --btn-primary-bg: #8052FF;
+    --btn-primary-text: #FFFFFF;
+    --btn-primary-hover: #6E3FF5;
+    --btn-primary-border: #8052FF;
+
+    --input-bg: #0A0A0D;
+    --input-border: #26262E;
+    --input-focus: #FF1F7A;
+
+    --scrollbar-track: #0A0A0D;
+    --scrollbar-thumb: #26262E;
+
+    --font-display: "Outfit", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    --font-sans: "Outfit", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    --font-mono: "IBM Plex Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+  }
+
   * {
     box-sizing: border-box;
   }
 
+  html {
+    scroll-behavior: smooth;
+    -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
+    color-scheme: light;
+  }
+
+  html.dark {
+    color-scheme: dark;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    html {
+      scroll-behavior: auto;
+    }
+  }
+
   body {
-    @apply m-0 min-w-80 bg-[#d6edf1] font-sans antialiased dark:bg-[#15141f];
+    margin: 0;
+    background-color: var(--bg-main);
+    background-image: radial-gradient(#D5D1BE 1px, transparent 1px);
+    background-size: 22px 22px;
+    color: var(--text-primary);
+    font-family: var(--font-sans);
+    font-size: 14px;
+    line-height: 1.5;
+    overflow-x: hidden;
+    font-variant-numeric: tabular-nums;
+  }
+
+  html.dark body {
+    background-image: none;
+  }
+
+  h1, h2, h3, h4 {
+    font-family: var(--font-display);
+    margin: 0;
   }
 
   button {
-    @apply cursor-pointer;
+    cursor: pointer;
   }
 
-  input,
-  select,
-  textarea {
-    font: inherit;
+  button:disabled {
+    cursor: not-allowed;
+    opacity: 0.5;
+  }
+
+  ::selection {
+    background: #C5FF41;
+    color: #000000;
+  }
+
+  .dark ::selection {
+    background: #FF1F7A;
+    color: #FFFFFF;
+  }
+
+  ::-webkit-scrollbar {
+    width: 10px;
+    height: 10px;
+  }
+
+  ::-webkit-scrollbar-track {
+    background: var(--scrollbar-track);
+  }
+
+  ::-webkit-scrollbar-thumb {
+    background: var(--scrollbar-thumb);
+    border-radius: 999px;
+    border: 2px solid var(--scrollbar-track);
   }
 }
 
+@utility font-display {
+  font-family: var(--font-display);
+}
+
+@utility font-sans {
+  font-family: var(--font-sans);
+}
+
+@utility font-mono {
+  font-family: var(--font-mono);
+}
+
+@utility no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+
+/* Native <dialog> scroll containment & backdrop */
+dialog:modal {
+  overscroll-behavior: contain;
+  margin: auto;
+  max-height: min(90dvh, 860px);
+  overflow-y: auto;
+  border: none;
+  background: transparent;
+  padding: 0;
+}
+
+dialog::backdrop {
+  background: rgba(10, 10, 13, 0.58);
+  backdrop-filter: blur(4px);
+  overflow: hidden;
+  overscroll-behavior: contain;
+}
+
 @layer components {
-  .panel {
-    @apply rounded-2xl border border-[#7bc5d5]/80 bg-[#dceff2]/88 shadow-xl shadow-[#26658c]/10 backdrop-blur-xl dark:border-[#2a3843] dark:bg-[#211f2d]/90 dark:shadow-black/25;
+  /* ===== Section rhythm ===== */
+  .planora-section {
+    @apply relative z-10 max-w-[var(--max-width)] mx-auto px-4 sm:px-6 lg:px-8 py-12 sm:py-16;
+    min-height: calc(100svh - 4.5rem);
+    scroll-margin-top: 5.5rem;
   }
 
-  .button-primary {
-    @apply rounded-xl bg-gradient-to-r from-[#26658c] via-[#54acbf] to-[#26658c] px-4 py-2.5 text-sm font-semibold text-white shadow-lg shadow-[#26658c]/20 transition duration-200 hover:-translate-y-0.5 hover:shadow-[#26658c]/30 focus:outline-none focus:ring-2 focus:ring-[#54acbf] focus:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50 dark:from-[#ff096c] dark:via-[#f2088a] dark:to-[#ed2939] dark:shadow-fuchsia-500/20 dark:hover:shadow-fuchsia-500/30 dark:focus:ring-fuchsia-400 dark:focus:ring-offset-[#15141f];
+  /* ===== Cards ===== */
+  .p-card {
+    background-color: var(--bg-surface);
+    border: var(--card-border-width) solid var(--border-color);
+    box-shadow: var(--card-shadow), var(--card-sheen);
+    @apply rounded-3xl transition-colors duration-200;
   }
 
-  .button-secondary {
-    @apply rounded-xl border border-[#7bc5d5] bg-[#cbe7eb]/90 px-4 py-2.5 text-sm font-semibold text-slate-700 shadow-sm shadow-[#26658c]/5 transition duration-200 hover:-translate-y-0.5 hover:border-[#26658c] hover:bg-[#b7dfe7] focus:outline-none focus:ring-2 focus:ring-[#54acbf] dark:border-[#2a3843] dark:bg-[#211f2d]/90 dark:text-slate-300 dark:hover:border-[#f2088a]/60 dark:hover:bg-[#2a2430] dark:focus:ring-fuchsia-400;
+  .p-card-soft {
+    background-color: var(--bg-panel);
+    border: 1px solid var(--border-subtle);
+    box-shadow: var(--card-sheen);
+    @apply rounded-2xl;
   }
 
-  .icon-button {
-    @apply rounded-lg px-2 py-1 text-xs font-semibold text-slate-500 transition hover:bg-[#bfe3ea] hover:text-[#26658c] dark:text-slate-400 dark:hover:bg-white/10 dark:hover:text-fuchsia-300;
+  .p-card-dark {
+    background-color: var(--bg-dark-panel);
+    color: #FFFFFF;
+    border: var(--card-border-width) solid var(--border-color);
+    box-shadow: var(--card-shadow-accent), var(--card-sheen);
+    @apply rounded-3xl;
   }
 
-  .sidebar-action {
-    @apply flex w-full items-center justify-between rounded-xl px-4 py-3 text-sm font-medium text-slate-600 transition hover:bg-[#bfe3ea] hover:text-[#26658c] dark:text-slate-300 dark:hover:bg-white/10 dark:hover:text-fuchsia-200;
+  .p-card-lime {
+    background-color: #C5FF41;
+    color: #000000;
+    border: 2px solid #000000;
+    box-shadow: 4px 4px 0px #000000;
+    @apply rounded-3xl;
+  }
+  .dark .p-card-lime {
+    background-color: #16161B;
+    color: #FFFFFF;
+    border: 1px solid #8052FF;
+    box-shadow: 0 0 28px -10px rgba(128, 82, 255, 0.45), var(--card-sheen);
   }
 
-  .field {
-    @apply w-full rounded-xl border border-[#7bc5d5] bg-[#d1eaee]/95 px-3 py-2.5 text-sm text-slate-800 outline-none transition placeholder:text-slate-400 focus:border-[#26658c] focus:ring-2 focus:ring-[#a7ebf2]/80 dark:border-[#2a3843] dark:bg-[#181721] dark:text-slate-100 dark:focus:border-fuchsia-500 dark:focus:ring-fuchsia-500/15;
+  .p-card-pink {
+    background-color: #FF4691;
+    color: #000000;
+    border: 2px solid #000000;
+    box-shadow: 4px 4px 0px #000000;
+    @apply rounded-3xl;
+  }
+  .dark .p-card-pink {
+    background-color: #101012;
+    color: #FFFFFF;
+    border: 1px solid #FF1F7A;
+    box-shadow: 0 0 28px -10px rgba(255, 31, 122, 0.45), var(--card-sheen);
   }
 
-  .field-label {
-    @apply mb-2 block text-sm font-medium text-slate-600 dark:text-slate-300;
+  /* ===== Navigation dock ===== */
+  .nav-dock-links {
+    scroll-target-group: auto;
   }
 
-  .badge {
-    @apply inline-flex rounded-full px-2.5 py-1 text-xs font-semibold;
+  .nav-link {
+    @apply inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full text-xs font-medium whitespace-nowrap shrink-0 transition-colors duration-150;
+    color: var(--nav-text);
   }
 
-  .progress-ring-start {
-    stop-color: #26658c;
+  .nav-link:hover {
+    background-color: var(--nav-hover-bg);
+    color: #FFFFFF;
   }
 
-  .progress-ring-middle {
-    stop-color: #54acbf;
+  .nav-link.nav-link--active {
+    background-color: var(--nav-active-bg);
+    color: var(--nav-active-text);
+    font-weight: 600;
   }
 
-  .progress-ring-end {
-    stop-color: #a7ebf2;
+  .dark .nav-link.nav-link--active {
+    box-shadow: 0 0 16px rgba(128, 82, 255, 0.45);
   }
 
-  .dark .progress-ring-start {
-    stop-color: #8b5cf6;
+  /* ===== Buttons ===== */
+  .btn-primary {
+    background-color: var(--btn-primary-bg);
+    color: var(--btn-primary-text);
+    border: var(--card-border-width) solid var(--btn-primary-border);
+    box-shadow: 3px 3px 0px #000000;
+    @apply inline-flex items-center justify-center gap-1.5 px-4 py-2 rounded-xl text-xs font-semibold whitespace-nowrap shrink-0 transition-transform duration-150;
+  }
+  .btn-primary:hover:not(:disabled) {
+    background-color: var(--btn-primary-hover);
+    transform: translateY(-1px);
+  }
+  .dark .btn-primary {
+    box-shadow: 0 0 18px -4px rgba(128, 82, 255, 0.55);
   }
 
-  .dark .progress-ring-middle {
-    stop-color: #d946ef;
+  .btn-secondary {
+    background-color: var(--bg-surface);
+    color: var(--text-primary);
+    border: 1px solid var(--border-color);
+    @apply inline-flex items-center justify-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-medium whitespace-nowrap shrink-0 transition-colors duration-150;
+  }
+  .btn-secondary:hover:not(:disabled) {
+    background-color: var(--bg-panel);
   }
 
-  .dark .progress-ring-end {
-    stop-color: #ed2939;
+  .btn-danger {
+    background-color: #FF4691;
+    color: #000000;
+    border: 2px solid #000000;
+    @apply inline-flex items-center justify-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-semibold whitespace-nowrap shrink-0;
   }
+  .dark .btn-danger {
+    background-color: #FF1F7A;
+    color: #FFFFFF;
+    border: 1px solid #FF4691;
+  }
+
+  /* ===== Inputs ===== */
+  .p-input {
+    background-color: var(--input-bg);
+    border: 1.5px solid var(--input-border);
+    color: var(--text-primary);
+    @apply w-full rounded-xl px-3.5 py-2 text-sm transition-colors focus:outline-none;
+  }
+  .p-input:focus {
+    border-color: var(--input-focus);
+  }
+  .p-input::placeholder {
+    color: var(--text-muted);
+  }
+
+  /* ===== Focus ring ===== */
+  .focus-ring {
+    @apply focus:outline-none focus-visible:ring-2 focus-visible:ring-offset-2;
+    --tw-ring-color: var(--accent-primary);
+  }
+
+  /* ===== Subtle section reveal ===== */
+  .section-reveal {
+    opacity: 1;
+    transform: none;
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .section-reveal {
+      transition: opacity 0.45s cubic-bezier(0.22, 1, 0.36, 1), transform 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .section-reveal[data-visible="false"] {
+      opacity: 0.92;
+      transform: translateY(10px);
+    }
+    .section-reveal[data-visible="true"] {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  }
+}
+
+.material-symbols-outlined {
+  display: inline-block;
+  width: 1em;
+  height: 1em;
+  line-height: 1 !important;
+  overflow: hidden;
+  white-space: nowrap;
+  vertical-align: middle;
 }

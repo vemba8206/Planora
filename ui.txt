@@ -1,0 +1,61 @@
+# Glass Coins
+
+Glowing glass coins that flip and flow in a seamless loop
+
+- Type: React Bits Pro component
+- Category: Backgrounds · Glass & Chrome
+- Docs: https://pro.reactbits.dev/docs/components/glass-coins
+- Registry item: @reactbits-starter/glass-coins-tw
+
+## Installation
+
+```bash
+npx shadcn@latest add @reactbits-starter/glass-coins-tw
+```
+
+Requires a React Bits Pro license key and the @reactbits-starter registry configured in components.json. Setup guide: https://pro.reactbits.dev/docs/installation
+Add the "Glass Coins" component from React Bits Pro to my project.
+
+Glowing glass coins that flip and flow in a seamless loop
+
+Steps:
+1. Ensure my components.json has the React Bits Pro registries configured (see https://pro.reactbits.dev/docs/installation), including the Authorization header with my REACTBITS_LICENSE_KEY environment variable.
+2. Install the component with:
+   npx shadcn@latest add @reactbits-starter/glass-coins-tw
+3. Import it where needed and adapt it to my project's content and design tokens.
+
+Docs page for reference: https://pro.reactbits.dev/docs/components/glass-coins
+
+# Wave Lettering
+
+A sea of text lines rolling in soft swells, in and out of focus
+
+- Type: React Bits Pro component
+- Category: Text · Kinetic & 3D
+- Docs: https://pro.reactbits.dev/docs/components/wave-lettering
+- Registry item: @reactbits-starter/wave-lettering-tw
+
+## Installation
+
+```bash
+npx shadcn@latest add @reactbits-starter/wave-lettering-tw
+```
+
+Requires a React Bits Pro license key and the @reactbits-starter registry configured in components.json. Setup guide: https://pro.reactbits.dev/docs/installation
+# Chroma Waves
+
+Soft waves of light with a chromatic shimmer
+
+- Type: React Bits Pro component
+- Category: Backgrounds · Gradients & Fluids
+- Docs: https://pro.reactbits.dev/docs/components/chroma-waves
+- Registry item: @reactbits-starter/chroma-waves-tw
+
+## Installation
+
+```bash
+npx shadcn@latest add @reactbits-starter/chroma-waves-tw
+```
+
+Requires a React Bits Pro license key and the @reactbits-starter registry configured in components.json. Setup guide: https://pro.reactbits.dev/docs/installation
+
