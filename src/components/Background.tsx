@@ -2,8 +2,8 @@ import { useEffect, useRef } from "react";
 import { gsap } from "gsap";
 import type { Theme } from "../types";
 
-const LIGHT_COLORS = ["#C5FF41", "#8052FF", "#F9B830", "#FF4691", "#9BE067"];
-const DARK_COLORS = ["#8052FF", "#FF1F7A", "#FF4691", "#FFB829", "#4C1D95"];
+const LIGHT_COLORS = ["#C5FF41", "#8052FF", "#FF4691", "#63A1FF", "#9BE067"];
+const DARK_COLORS = ["#8052FF", "#FF1F7A", "#FF4691", "#FF8FBB", "#4C1D95"];
 
 function hexToRgb(hex: string) {
   const clean = hex.replace("#", "").trim();

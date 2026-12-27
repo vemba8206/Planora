@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from "react";
+import gsap from "gsap";
 import CentralAIInput from "../components/CentralAIInput";
 import TaskModal from "../components/TaskModal";
 import TimetableModal from "../components/TimetableModal";
@@ -15,6 +16,9 @@ import {
   nowInTimezone,
   WEEKDAY_NAMES,
 } from "../utils/date.ts";
+
+const HOLD_THRESHOLD_MS = 1200;
+const HOLD_FEEDBACK_MS = 600;
 
 const DAY_START_HOUR = 6; // 06:00
 const DAY_END_HOUR = 24; // 24:00
@@ -159,6 +163,37 @@ export default function SectionPlanner({
   );
 
   const weekDates = useMemo(() => getWeekDateKeys(activeDate), [activeDate]);
+  const completedDay = isDayCompleted(activeDate);
+
+  // Hold to Confirm state for Complete Day button
+  const [holdState, setHoldState] = useState<"idle" | "pressed" | "confirmed">("idle");
+  const holdTimerRef = useRef<number | null>(null);
+
+  const startHold = () => {
+    if (holdState !== "idle" || completedDay) return;
+    setHoldState("pressed");
+    holdTimerRef.current = window.setTimeout(() => {
+      setHoldState("confirmed");
+      completeDay(activeDate);
+      onToast("Day completed. Unfinished items remain unfinished.");
+    }, HOLD_THRESHOLD_MS);
+  };
+
+  const cancelHold = () => {
+    if (holdTimerRef.current) {
+      clearTimeout(holdTimerRef.current);
+      holdTimerRef.current = null;
+    }
+    setHoldState("idle");
+  };
+
+  const getHoldButtonClasses = () => {
+    if (completedDay) return "btn-secondary text-xs py-1.5";
+    if (holdState === "idle") return "btn-secondary text-xs py-1.5 hover:bg-[#FF1F7A]/10 hover:border-[#FF1F7A]";
+    if (holdState === "pressed") return "btn-secondary text-xs py-1.5 bg-[#FF1F7A]/15 border-[#FF1F7A] animate-pulse";
+    if (holdState === "confirmed") return "btn-secondary text-xs py-1.5 bg-[#FF1F7A] text-white border-[#FF1F7A]";
+    return "btn-secondary text-xs py-1.5";
+  };
 
   // Drag & resize listener (15-minute snapping)
   const gridRef = useRef<HTMLDivElement | null>(null);
@@ -230,7 +265,6 @@ export default function SectionPlanner({
   };
 
   const tomorrowKey = addDays(todayKey, 1);
-  const completedDay = isDayCompleted(activeDate);
   const hours = Array.from({ length: DAY_END_HOUR - DAY_START_HOUR }, (_, i) => DAY_START_HOUR + i);
   const totalHeightPx = (DAY_END_HOUR - DAY_START_HOUR) * 60 * PX_PER_MINUTE;
   const nowMinutes = tzClock.hours * 60 + tzClock.minutes;
@@ -397,11 +431,12 @@ export default function SectionPlanner({
               ) : (
                 <button
                   type="button"
-                  onClick={() => {
-                    completeDay(activeDate);
-                    onToast("Day completed. Unfinished items remain unfinished.");
-                  }}
-                  className="btn-secondary text-xs py-1.5"
+                  onMouseDown={startHold}
+                  onMouseUp={cancelHold}
+                  onMouseLeave={cancelHold}
+                  onTouchStart={startHold}
+                  onTouchEnd={cancelHold}
+                  className={getHoldButtonClasses()}
                 >
                   Complete Day
                 </button>

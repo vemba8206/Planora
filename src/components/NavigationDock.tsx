@@ -1,16 +1,17 @@
+import { useEffect, useRef } from "react";
+import { gsap } from "gsap";
 import type { Theme } from "../types";
 
 export interface NavDestination {
   id: "planner" | "study" | "health" | "history";
   label: string;
-  icon: string;
 }
 
 export const NAV_ITEMS: NavDestination[] = [
-  { id: "planner", label: "Planner", icon: "today" },
-  { id: "study", label: "Study", icon: "school" },
-  { id: "health", label: "Health", icon: "fitness_center" },
-  { id: "history", label: "History", icon: "history" },
+  { id: "planner", label: "Planner" },
+  { id: "study", label: "Study" },
+  { id: "health", label: "Health" },
+  { id: "history", label: "History" },
 ];
 
 interface NavigationDockProps {
@@ -28,11 +29,40 @@ export default function NavigationDock({
   onThemeToggle,
   onOpenSettings,
 }: NavigationDockProps) {
+  const activePillRef = useRef<HTMLDivElement>(null);
+  const navRefs = useRef<Map<string, HTMLAnchorElement>>(new Map());
+
+  // Tap Pill Glide animation
+  useEffect(() => {
+    if (!activePillRef.current) return;
+
+    const activeElement = navRefs.current.get(activeSection);
+    if (!activeElement) return;
+
+    const rect = activeElement.getBoundingClientRect();
+    const parentRect = activeElement.parentElement?.getBoundingClientRect();
+    if (!parentRect) return;
+
+    gsap.killTweensOf(activePillRef.current);
+    gsap.set(activePillRef.current, {
+      width: rect.width,
+      height: rect.height,
+      x: rect.left - parentRect.left,
+      y: rect.top - parentRect.top,
+    });
+    gsap.to(activePillRef.current, {
+      duration: 0.35,
+      ease: "power2.out",
+      opacity: 1,
+      scale: 1,
+    });
+  }, [activeSection]);
+
   return (
     <header className="sticky top-3 z-40 w-full max-w-[var(--max-width)] mx-auto px-4 sm:px-6 lg:px-8 pt-3 pointer-events-none">
       <nav
         aria-label="Primary navigation"
-        className="pointer-events-auto flex items-center justify-between gap-2 sm:gap-4 rounded-full px-3 py-2 border transition-colors"
+        className="pointer-events-auto flex items-center justify-between gap-2 sm:gap-4 rounded-full px-3 py-2 border transition-colors overflow-hidden"
         style={{
           backgroundColor: "var(--nav-bg)",
           borderColor: "var(--nav-border)",
@@ -71,28 +101,45 @@ export default function NavigationDock({
         </a>
 
         {/* Four primary destinations */}
-        <div className="nav-dock-links flex items-center gap-1 overflow-x-auto no-scrollbar">
+        <div className="nav-dock-links flex items-center gap-1 overflow-x-auto no-scrollbar relative">
+          {/* Active pill indicator */}
+          <div
+            ref={activePillRef}
+            className="absolute top-0 left-0 rounded-full pointer-events-none transition-opacity"
+            style={{
+              backgroundColor: theme === "dark" ? "rgba(128,82,255,0.25)" : "rgba(197,255,65,0.4)",
+              backdropFilter: "blur(8px)",
+              border: `1px solid ${theme === "dark" ? "rgba(128,82,255,0.5)" : "rgba(197,255,65,0.6)"}`,
+              boxShadow: theme === "dark" ? "0 0 20px rgba(128,82,255,0.3)" : "none",
+            }}
+          />
           {NAV_ITEMS.map((item) => {
             const isActive = activeSection === item.id;
             return (
               <a
                 key={item.id}
                 href={`#${item.id}`}
+                ref={(el) => {
+                  if (el) navRefs.current.set(item.id, el);
+                  else navRefs.current.delete(item.id);
+                }}
                 aria-current={isActive ? "true" : "false"}
                 onClick={(e) => {
                   e.preventDefault();
                   onNavigate(item.id);
                 }}
-                className={`nav-link focus-ring ${isActive ? "nav-link--active" : ""}`}
+                className={`nav-link focus-ring relative px-4 py-1.5 rounded-full text-xs font-medium whitespace-nowrap transition-colors duration-200 ${
+                  isActive
+                    ? "text-white"
+                    : "text-white/70 hover:text-white hover:bg-white/5"
+                }`}
+                style={{
+                  ...(isActive && {
+                    textShadow: theme === "dark" ? "0 0 8px rgba(255,255,255,0.4)" : "none",
+                  }),
+                }}
               >
-                <span
-                  className="material-symbols-outlined text-[16px]"
-                  aria-hidden="true"
-                  style={{ fontVariationSettings: `'FILL' ${isActive ? 1 : 0}, 'wght' 500` }}
-                >
-                  {item.icon}
-                </span>
-                <span>{item.label}</span>
+                {item.label}
               </a>
             );
           })}
